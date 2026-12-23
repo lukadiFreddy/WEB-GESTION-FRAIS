@@ -1,0 +1,96 @@
+<header class="entete-page">
+  <h1>Nouvel étudiant</h1>
+  <p>
+    @if (annee(); as a) {
+      Inscription pour l’année {{ a.libelle }}. Le matricule est créé automatiquement.
+    }
+  </p>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <section class="carte">
+    <h2>Identité</h2>
+    <div class="champs">
+      <div>
+        <label for="nom">Nom <span class="requis">(*)</span></label>
+        <input id="nom" formControlName="nom" maxlength="100" autocomplete="off" required />
+      </div>
+      <div>
+        <label for="postnom">Postnom</label>
+        <input id="postnom" formControlName="postnom" maxlength="100" autocomplete="off" />
+      </div>
+      <div>
+        <label for="prenom">Prénom</label>
+        <input id="prenom" formControlName="prenom" maxlength="100" autocomplete="off" />
+      </div>
+      <div>
+        <label for="sexe">Sexe <span class="requis">(*)</span></label>
+        <select id="sexe" formControlName="sexe" required>
+          <option value="" disabled>Choisir</option>
+          <option value="F">Féminin</option>
+          <option value="M">Masculin</option>
+        </select>
+      </div>
+      <div>
+        <label for="telephone">Téléphone</label>
+        <input
+          id="telephone"
+          type="tel"
+          formControlName="telephone"
+          maxlength="20"
+          autocomplete="off"
+          placeholder="+243 …"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="carte">
+    <h2>Inscription</h2>
+    <div class="champs">
+      <div>
+        <label for="promotion">Promotion <span class="requis">(*)</span></label>
+        <select id="promotion" formControlName="promotion_id" required>
+          <option value="" disabled>Choisir</option>
+          @for (promotion of promotions(); track promotion.id) {
+            <option [value]="promotion.id">{{ promotion.code }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="statut">Statut <span class="requis">(*)</span></label>
+        <select id="statut" formControlName="statut" required>
+          <option value="nouveau">Nouveau (inscription)</option>
+          <option value="ancien">Ancien (réinscription)</option>
+        </select>
+      </div>
+    </div>
+
+    @if (frais().length) {
+      <dl>
+        @for (ligne of frais(); track ligne.titre) {
+          <div>
+            <dt>{{ ligne.titre }}</dt>
+            <dd>{{ ligne.montant }} $</dd>
+          </div>
+        }
+        <div class="total">
+          <dt>Total à payer</dt>
+          <dd>{{ total() }} $</dd>
+        </div>
+      </dl>
+    }
+  </section>
+
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="actions">
+    <button class="valider" type="submit" [disabled]="enCours()">
+      {{ enCours() ? 'Enregistrement…' : 'Inscrire l’étudiant' }}
+    </button>
+  </div>
+</form>

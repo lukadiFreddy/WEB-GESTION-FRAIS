@@ -1,0 +1,68 @@
+<header class="entete-page">
+  <h1>Zone protégée</h1>
+  <p>Un code de votre téléphone est demandé pour ouvrir Paramètres.</p>
+</header>
+
+<section class="carte">
+  @switch (etape()) {
+    @case ('motDePasse') {
+      <h2>Configurer votre téléphone</h2>
+      <p>
+        À faire une seule fois. Installez <strong>Google Authenticator</strong> sur votre téléphone,
+        puis confirmez votre mot de passe.
+      </p>
+      <form (submit)="$event.preventDefault(); preparer()" novalidate>
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          [formControl]="password"
+          autocomplete="current-password"
+        />
+        <button class="valider" type="submit" [disabled]="enCours()">Continuer</button>
+      </form>
+    }
+    @case ('code') {
+      @if (cle(); as c) {
+        <h2>Scannez ce QR code</h2>
+        <p>
+          Dans Google Authenticator, touchez <strong>+</strong>, puis « Scanner un code QR ». Entrez
+          ensuite le code affiché.
+        </p>
+        <img
+          [src]="c.qr"
+          alt="QR code à scanner avec Google Authenticator"
+          width="200"
+          height="200"
+        />
+        <p>
+          Impossible de scanner ? Saisissez cette clé : <strong class="cle">{{ c.secret }}</strong>
+        </p>
+      } @else {
+        <h2>Entrez votre code</h2>
+        <p>Ouvrez Google Authenticator et recopiez le code de <strong>GESTION-FRAIS</strong>.</p>
+      }
+      <form (submit)="$event.preventDefault(); verifier()" novalidate>
+        <label for="code">Code à 6 chiffres</label>
+        <input
+          id="code"
+          class="chiffres"
+          [formControl]="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="7"
+        />
+        <button class="valider" type="submit" [disabled]="enCours()">Ouvrir Paramètres</button>
+      </form>
+    }
+    @default {
+      @if (!erreur()) {
+        <p>Chargement…</p>
+      }
+    }
+  }
+
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  }
+</section>

@@ -1,0 +1,62 @@
+form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 60rem;
+}
+
+.champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+input,
+select {
+  width: 100%;
+}
+
+.requis {
+  color: var(--rouge);
+}
+
+.erreur {
+  margin: 0;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--trait);
+}
+
+dt {
+  color: var(--gris);
+}
+
+dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+// Le total ressort en noir
+.total {
+  margin-left: auto;
+  padding: 0.6rem 1.25rem 0.4rem;
+  border-radius: 0.75rem;
+  background: var(--noir);
+  color: var(--blanc);
+
+  dt {
+    color: inherit;
+  }
+}

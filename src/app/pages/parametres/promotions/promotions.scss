@@ -1,0 +1,30 @@
+.code {
+  text-transform: uppercase;
+
+  &::placeholder {
+    text-transform: none;
+  }
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  color: var(--gris);
+}
+
+fieldset label {
+  margin-top: 0.5rem;
+}
+
+.note {
+  margin: 1rem 0 0;
+  color: var(--gris);
+}

@@ -1,0 +1,102 @@
+.annee {
+  margin-bottom: 1rem;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+}
+
+// Le reste à payer ressort en noir, en vert quand tout est payé
+.reste {
+  padding: 0.6rem 1.25rem 0.4rem;
+  border-radius: 0.75rem;
+  background: var(--noir);
+  color: var(--blanc);
+
+  strong {
+    margin-left: 0.35rem;
+    font-size: 1.25rem;
+  }
+
+  &.solde {
+    background: var(--vert);
+
+    strong {
+      margin: 0;
+    }
+  }
+}
+
+.postes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 1.5rem;
+
+  span,
+  strong,
+  small {
+    display: block;
+  }
+
+  span,
+  small {
+    color: var(--gris);
+  }
+
+  small {
+    font-size: 0.95rem;
+  }
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin: 0.4rem 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--trait);
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: var(--trait);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--vert);
+  }
+
+  &::-moz-progress-bar {
+    background: var(--vert);
+  }
+}
+
+.excedent {
+  margin: 0 0 1rem;
+}
+
+.titre {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.montant {
+  font-weight: 700;
+}
+
+.annule .montant {
+  color: var(--gris);
+  text-decoration: line-through;
+}
+
+.refus {
+  color: var(--rouge);
+  font-weight: 600;
+}

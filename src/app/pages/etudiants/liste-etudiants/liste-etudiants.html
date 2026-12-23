@@ -1,0 +1,81 @@
+<header class="entete-page">
+  <div>
+    <h1>Liste des étudiants</h1>
+    <p>Rechercher un étudiant par son nom ou son matricule.</p>
+  </div>
+  <button class="valider" type="button" routerLink="/etudiants/nouveau">Nouvel étudiant</button>
+</header>
+
+<form class="filtres" [formGroup]="filtres" role="search">
+  <input
+    type="search"
+    formControlName="q"
+    aria-label="Rechercher un étudiant"
+    placeholder="Nom, postnom, prénom ou matricule"
+  />
+  <select formControlName="promotion_id" aria-label="Promotion">
+    <option value="">Toutes les promotions</option>
+    @for (promotion of promotions(); track promotion.id) {
+      <option [value]="promotion.id">{{ promotion.code }}</option>
+    }
+  </select>
+</form>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+@if (page(); as p) {
+  <p class="total" role="status">{{ p.total }} {{ p.total > 1 ? 'étudiants' : 'étudiant' }}</p>
+
+  <table class="tableau">
+    <thead>
+      <tr>
+        <th>Étudiant</th>
+        <th>Promotion</th>
+        <th>Statut</th>
+        <th>Téléphone</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (etudiant of p.data; track etudiant.id) {
+        @let actuelle = inscription(etudiant);
+        <tr>
+          <td>
+            <a class="ouvrir" [routerLink]="['/etudiants/liste', etudiant.id]">
+              {{ etudiant.nom }} {{ etudiant.postnom }} {{ etudiant.prenom }}
+            </a>
+            <small>{{ etudiant.matricule }}</small>
+          </td>
+          <td data-titre="Promotion">
+            {{ actuelle?.promotion?.code }} <small>{{ actuelle?.annee?.libelle }}</small>
+          </td>
+          <td data-titre="Statut">{{ actuelle?.statut === 'nouveau' ? 'Nouveau' : 'Ancien' }}</td>
+          <td data-titre="Téléphone">{{ etudiant.telephone || 'Non renseigné' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">Aucun étudiant trouvé.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (p.last_page > 1) {
+    <nav class="pages" aria-label="Pages">
+      <button type="button" [disabled]="p.current_page === 1" (click)="allerA(p.current_page - 1)">
+        Précédent
+      </button>
+      <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+      <button
+        type="button"
+        [disabled]="p.current_page === p.last_page"
+        (click)="allerA(p.current_page + 1)"
+      >
+        Suivant
+      </button>
+    </nav>
+  }
+} @else if (!erreur()) {
+  <p>Chargement…</p>
+}

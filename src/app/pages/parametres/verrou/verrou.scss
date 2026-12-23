@@ -1,0 +1,34 @@
+.carte {
+  max-width: 32rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+form button {
+  margin-top: 0.75rem;
+}
+
+img {
+  display: block;
+  margin: 1rem auto;
+}
+
+.cle {
+  color: var(--noir);
+  overflow-wrap: anywhere;
+}
+
+.chiffres {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.erreur {
+  margin-top: 1rem;
+  color: var(--rouge);
+}

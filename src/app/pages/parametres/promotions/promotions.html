@@ -1,0 +1,126 @@
+<header class="entete-page">
+  <div>
+    <h1>Promotions</h1>
+    <p>Créer, renommer ou retirer une promotion.</p>
+  </div>
+  <button class="valider" type="button" (click)="ouvrir(null)">Nouvelle promotion</button>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+@if (promotions(); as liste) {
+  <table class="tableau">
+    <thead>
+      <tr>
+        <th>Promotion</th>
+        <th>Inscriptions</th>
+        <th>État</th>
+        <th><span class="invisible">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (promotion of liste; track promotion.id) {
+        <tr>
+          <td>
+            <strong>{{ promotion.code }}</strong>
+            <small>{{ promotion.nom }}</small>
+          </td>
+          <td data-titre="Inscriptions">{{ promotion.inscriptions_count }}</td>
+          <td data-titre="État">
+            <span class="etat" [class.inactif]="!promotion.active">
+              {{ promotion.active ? 'Active' : 'Retirée' }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" (click)="ouvrir(promotion)">Modifier</button>
+              <button type="button" [disabled]="enCours()" (click)="basculer(promotion)">
+                {{ promotion.active ? 'Retirer' : 'Remettre' }}
+              </button>
+              @if (promotion.inscriptions_count === 0) {
+                <button class="rouge" type="button" (click)="confirmerSuppression(promotion)">
+                  Supprimer
+                </button>
+              }
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">Aucune promotion. Créez la première.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (!erreurPage()) {
+  <p>Chargement…</p>
+}
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+    @if (suppression()) {
+      <h2 id="titre-fenetre">Supprimer {{ choisie()?.code }} ?</h2>
+      <p>La promotion et ses montants seront effacés définitivement.</p>
+    } @else {
+      <h2 id="titre-fenetre">
+        {{ choisie() ? 'Modifier ' + choisie()?.code : 'Nouvelle promotion' }}
+      </h2>
+
+      <label for="code">Code</label>
+      <input
+        id="code"
+        class="code"
+        formControlName="code"
+        maxlength="10"
+        placeholder="MGL3"
+        autocomplete="off"
+      />
+
+      <label for="nom">Nom complet (facultatif)</label>
+      <input
+        id="nom"
+        formControlName="nom"
+        maxlength="100"
+        placeholder="Master 3 Génie logiciel"
+        autocomplete="off"
+      />
+
+      <fieldset formGroupName="montants">
+        <legend>Montants de l’année active, en dollars</legend>
+        @for (poste of postes; track poste.cle) {
+          <div>
+            <label [for]="poste.cle">{{ poste.titre }}</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              [id]="poste.cle"
+              [formControlName]="poste.cle"
+            />
+          </div>
+        }
+      </fieldset>
+
+      @if (choisie()?.inscriptions_count) {
+        <p class="note">
+          Si vous changez un montant, le solde des étudiants inscrits cette année est recalculé.
+        </p>
+      }
+    }
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" (click)="fermer()">Annuler</button>
+      <button type="submit" [class]="suppression() ? 'danger' : 'valider'" [disabled]="enCours()">
+        {{ suppression() ? 'Supprimer' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</dialog>

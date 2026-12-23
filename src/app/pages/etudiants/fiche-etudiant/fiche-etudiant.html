@@ -1,0 +1,165 @@
+<header class="entete-page">
+  <div>
+    @if (fiche()?.etudiant; as e) {
+      <h1>{{ e.nom }} {{ e.postnom }} {{ e.prenom }}</h1>
+      <p>
+        {{ e.matricule }} · {{ e.sexe === 'F' ? 'Féminin' : 'Masculin' }} ·
+        {{ e.telephone || 'Téléphone non renseigné' }}
+      </p>
+    } @else {
+      <h1>Fiche de l’étudiant</h1>
+    }
+  </div>
+  @if (fiche()) {
+    <div class="actions">
+      <button type="button" (click)="modifier()">Modifier</button>
+      @if (anneesLibres().length) {
+        <button class="valider" type="button" (click)="reinscrire()">Réinscrire</button>
+      }
+    </div>
+  }
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+@if (fiche(); as f) {
+  @for (annee of f.solde.annees; track annee.annee) {
+    <section class="carte annee">
+      <header>
+        <div>
+          <h2>{{ annee.annee }} · {{ annee.promotion }}</h2>
+          <span class="etat" [class.inactif]="!annee.carte_imprimable">
+            {{ annee.carte_imprimable ? 'Carte autorisée' : 'Carte pas encore autorisée' }}
+          </span>
+        </div>
+        <div class="reste" [class.solde]="annee.reste_total <= 0">
+          @if (annee.reste_total > 0) {
+            Reste à payer <strong>{{ annee.reste_total }} $</strong>
+          } @else {
+            <strong>Tout est payé</strong>
+          }
+        </div>
+      </header>
+
+      <div class="postes">
+        @for (poste of annee.postes; track poste.type) {
+          <div>
+            <span>{{ titres[poste.type] }}</span>
+            <strong>{{ poste.paye }} $ sur {{ poste.du }} $</strong>
+            <progress
+              [value]="poste.paye"
+              [max]="poste.du || 1"
+              [attr.aria-label]="titres[poste.type]"
+            ></progress>
+            <small>{{ poste.reste > 0 ? 'Reste ' + poste.reste + ' $' : 'Payé' }}</small>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (f.solde.excedent > 0) {
+    <p class="excedent">
+      Excédent de <strong>{{ f.solde.excedent }} $</strong> : il sera utilisé pour l’année suivante.
+    </p>
+  }
+
+  <h2 class="titre">Paiements</h2>
+  <table class="tableau">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Bordereau</th>
+        <th>Montant</th>
+        <th>État</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (paiement of f.etudiant.paiements; track paiement.id) {
+        <tr [class.annule]="paiement.annule_le">
+          <td data-titre="Date">{{ paiement.date_operation | date: 'dd/MM/yyyy' }}</td>
+          <td data-titre="Bordereau">{{ paiement.numero_bordereau }}</td>
+          <td data-titre="Montant" class="montant">{{ +paiement.montant }} $</td>
+          <td data-titre="État">
+            @if (paiement.annule_le) {
+              <span class="refus">Annulé</span>
+              <small>{{ paiement.motif_annulation }}</small>
+            } @else {
+              <span class="etat">Valide</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">Aucun paiement enregistré.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (!erreurPage()) {
+  <p>Chargement…</p>
+}
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  @if (action() === 'identite') {
+    <form [formGroup]="identite" (ngSubmit)="enregistrerIdentite()" novalidate>
+      <h2 id="titre-fenetre">Modifier l’étudiant</h2>
+      <label for="nom">Nom</label>
+      <input id="nom" formControlName="nom" maxlength="100" autocomplete="off" />
+      <label for="postnom">Postnom</label>
+      <input id="postnom" formControlName="postnom" maxlength="100" autocomplete="off" />
+      <label for="prenom">Prénom</label>
+      <input id="prenom" formControlName="prenom" maxlength="100" autocomplete="off" />
+      <label for="sexe">Sexe</label>
+      <select id="sexe" formControlName="sexe">
+        <option value="F">Féminin</option>
+        <option value="M">Masculin</option>
+      </select>
+      <label for="telephone">Téléphone</label>
+      <input
+        id="telephone"
+        type="tel"
+        formControlName="telephone"
+        maxlength="20"
+        autocomplete="off"
+      />
+      <ng-container [ngTemplateOutlet]="bas" />
+    </form>
+  } @else {
+    <form [formGroup]="inscription" (ngSubmit)="enregistrerInscription()" novalidate>
+      <h2 id="titre-fenetre">Réinscrire l’étudiant</h2>
+      <label for="annee">Année académique</label>
+      <select id="annee" formControlName="annee_academique_id">
+        @for (annee of anneesLibres(); track annee.id) {
+          <option [value]="annee.id">{{ annee.libelle }}</option>
+        }
+      </select>
+      <label for="promotion">Promotion</label>
+      <select id="promotion" formControlName="promotion_id">
+        <option value="" disabled>Choisir</option>
+        @for (promotion of promotions(); track promotion.id) {
+          <option [value]="promotion.id">{{ promotion.code }}</option>
+        }
+      </select>
+      <label for="statut">Statut</label>
+      <select id="statut" formControlName="statut">
+        <option value="ancien">Ancien (réinscription)</option>
+        <option value="nouveau">Nouveau (inscription)</option>
+      </select>
+      <ng-container [ngTemplateOutlet]="bas" />
+    </form>
+  }
+</dialog>
+
+<ng-template #bas>
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  }
+  <div class="actions">
+    <button type="button" (click)="fermer()">Annuler</button>
+    <button class="valider" type="submit" [disabled]="enCours()">Enregistrer</button>
+  </div>
+</ng-template>

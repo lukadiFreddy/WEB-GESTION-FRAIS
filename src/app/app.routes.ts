@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, inviteGuard } from './core/auth-guard';
+import { adminGuard, authGuard, inviteGuard, otpGuard } from './core/auth-guard';
 import { MENU } from './core/menu';
 import { Espace } from './layout/espace/espace';
 import { AVenir } from './pages/a-venir/a-venir';
@@ -11,7 +11,7 @@ const pagesAVenir: Routes = MENU.flatMap((module) =>
     path: `${module.chemin}/${lien.chemin}`,
     component: AVenir,
     data: { titre: lien.titre, description: lien.description },
-    canActivate: module.adminSeulement ? [adminGuard] : [],
+    canActivate: module.adminSeulement ? [adminGuard, otpGuard] : [],
   })),
 );
 
@@ -24,6 +24,33 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'etudiants/tableau-de-bord' },
       // Les vraies pages s'ajoutent ici, avant les pages provisoires
+      {
+        path: 'etudiants/liste',
+        loadComponent: () =>
+          import('./pages/etudiants/liste-etudiants/liste-etudiants').then((m) => m.ListeEtudiants),
+      },
+      {
+        path: 'etudiants/liste/:id',
+        loadComponent: () =>
+          import('./pages/etudiants/fiche-etudiant/fiche-etudiant').then((m) => m.FicheEtudiant),
+      },
+      {
+        path: 'etudiants/nouveau',
+        loadComponent: () =>
+          import('./pages/etudiants/nouvel-etudiant/nouvel-etudiant').then((m) => m.NouvelEtudiant),
+      },
+      {
+        path: 'verrou',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/parametres/verrou/verrou').then((m) => m.Verrou),
+      },
+      {
+        path: 'parametres/promotions',
+        canActivate: [adminGuard, otpGuard],
+        loadComponent: () =>
+          import('./pages/parametres/promotions/promotions').then((m) => m.Promotions),
+      },
+      // Toujours en dernier
       ...pagesAVenir,
     ],
   },
