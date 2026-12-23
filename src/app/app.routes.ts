@@ -62,6 +62,11 @@ export const routes: Routes = [
           import('./pages/paiements/historique/historique').then((m) => m.Historique),
       },
       {
+        path: 'cartes/delivrer',
+        loadComponent: () =>
+          import('./pages/cartes/delivrer-carte/delivrer-carte').then((m) => m.DelivrerCarte),
+      },
+      {
         path: 'verrou',
         canActivate: [adminGuard],
         loadComponent: () => import('./pages/parametres/verrou/verrou').then((m) => m.Verrou),

@@ -1,0 +1,126 @@
+.colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+input[type='search'],
+.choisi {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.choisi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--survol);
+}
+
+.suggestions {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    width: 100%;
+    margin-top: 0.35rem;
+    border-color: var(--trait);
+    text-align: left;
+  }
+}
+
+small {
+  display: block;
+  color: var(--gris);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+dl {
+  margin: 1rem 0 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+.refus,
+.rouge {
+  color: var(--rouge);
+}
+
+section .note {
+  margin-top: 1rem;
+}
+
+.actions {
+  margin-top: 1.5rem;
+}
+
+.photo {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  cursor: pointer;
+
+  img,
+  .vide {
+    width: 11rem;
+    aspect-ratio: 22 / 28; // proportions de la photo sur la carte
+    border-radius: 0.75rem;
+  }
+
+  .vide {
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--bordure);
+    color: var(--gris);
+    font-weight: 400;
+  }
+}
+
+// Ressemble aux autres boutons : le vrai bouton est le champ de fichier caché
+.bouton {
+  padding: 0.75rem 1.25rem 0.55rem;
+  border: 1px solid var(--noir);
+  border-radius: 0.75rem;
+  transition: background 0.3s;
+
+  .photo:hover & {
+    background: var(--survol);
+  }
+
+  .photo:focus-within & {
+    outline: 2px solid var(--bordure);
+    outline-offset: 2px;
+  }
+}
+
+.pin {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--noir);
+  color: var(--blanc);
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.35rem;
+  line-height: 1.2;
+  text-align: center;
+}

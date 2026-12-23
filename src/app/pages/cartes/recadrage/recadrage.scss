@@ -1,0 +1,34 @@
+.cadre {
+  position: relative;
+  width: 220px;
+  height: 280px;
+  margin: 1rem auto 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--survol);
+  cursor: grab;
+  touch-action: none; // sur téléphone, le doigt déplace la photo, pas la page
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bordure);
+    outline-offset: 2px;
+  }
+
+  img {
+    position: absolute;
+    max-width: none;
+    -webkit-user-select: none; // pour Safari
+    user-select: none;
+  }
+}
+
+input[type='range'] {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  accent-color: var(--noir);
+}

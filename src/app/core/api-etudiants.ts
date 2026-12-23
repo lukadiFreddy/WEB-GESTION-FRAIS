@@ -50,8 +50,14 @@ export interface SoldeAnnee {
 }
 
 export interface Fiche {
-  etudiant: Identite & { id: number; matricule: string; paiements: Paiement[] };
+  etudiant: Identite & {
+    id: number;
+    matricule: string;
+    photo: string | null;
+    paiements: Paiement[];
+  };
   solde: { annees: SoldeAnnee[]; excedent: number };
+  carte: { id: number; created_at: string } | null;
 }
 
 export const TITRES_FRAIS: Record<TypeFrais, string> = {
