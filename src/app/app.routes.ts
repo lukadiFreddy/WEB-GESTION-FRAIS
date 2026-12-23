@@ -45,6 +45,11 @@ export const routes: Routes = [
           import('./pages/etudiants/nouvel-etudiant/nouvel-etudiant').then((m) => m.NouvelEtudiant),
       },
       {
+        path: 'paiements/tableau-de-bord',
+        loadComponent: () =>
+          import('./pages/paiements/bord-paiements/bord-paiements').then((m) => m.BordPaiements),
+      },
+      {
         path: 'paiements/nouveau',
         loadComponent: () =>
           import('./pages/paiements/nouveau-paiement/nouveau-paiement').then(

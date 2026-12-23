@@ -1,0 +1,121 @@
+<header class="entete-page">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Paiements{{ tableau() ? ' de l’année ' + tableau()?.annee : '' }}</p>
+  </div>
+  <button class="valider" type="button" routerLink="/paiements/nouveau">Nouveau paiement</button>
+</header>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+<!-- Une ligne « reçu sur attendu » : la barre se remplit jusqu'au total attendu -->
+<ng-template #avancement let-titre="titre" let-ligne="ligne">
+  <li>
+    <span class="ligne">
+      <strong>{{ titre }}</strong>
+      <span>
+        {{ ligne.recu | number: '1.0-2' }} $ sur {{ ligne.attendu | number: '1.0-2' }} $
+      </span>
+    </span>
+    <span class="piste">
+      <span class="barre" [style.width.%]="pourcentage(ligne.recu, ligne.attendu)"></span>
+    </span>
+  </li>
+</ng-template>
+
+@if (tableau(); as t) {
+  <dl class="chiffres">
+    <div class="carte principal">
+      <dt>Reçu pour l’année</dt>
+      <dd>{{ t.recu | number: '1.0-2' }} $</dd>
+      <dd class="detail">
+        {{ pourcentage(t.recu, t.attendu) | number: '1.0-0' }} % du montant attendu
+      </dd>
+    </div>
+    <div class="carte">
+      <dt>Reste à payer</dt>
+      <dd>{{ t.attendu - t.recu | number: '1.0-2' }} $</dd>
+      <dd class="detail">Par tous les étudiants inscrits</dd>
+    </div>
+    <div class="carte">
+      <dt>Attendu</dt>
+      <dd>{{ t.attendu | number: '1.0-2' }} $</dd>
+      <dd class="detail">Si tout le monde paie tout</dd>
+    </div>
+    <div class="carte">
+      <dt>Reçu ce mois-ci</dt>
+      <dd>{{ moisActuel()?.montant | number: '1.0-2' }} $</dd>
+      <dd class="detail">
+        {{ moisActuel()?.nombre }} {{ moisActuel()?.nombre === 1 ? 'paiement' : 'paiements' }}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="blocs">
+    <section class="carte">
+      <h2>Par promotion</h2>
+      <ul>
+        @for (promotion of t.promotions; track promotion.code) {
+          <ng-container
+            *ngTemplateOutlet="avancement; context: { titre: promotion.code, ligne: promotion }"
+          />
+        } @empty {
+          <li>Aucun étudiant inscrit cette année.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Par type de frais</h2>
+      <ul>
+        @for (frais of t.frais; track frais.type) {
+          <ng-container
+            *ngTemplateOutlet="avancement; context: { titre: titres[frais.type], ligne: frais }"
+          />
+        }
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Reçu par mois</h2>
+      <ul>
+        @for (mois of t.mois; track mois.mois) {
+          <li class="mois">
+            <span>{{ nomMois(mois.mois) }}</span>
+            <span class="axe">
+              <span class="barre" [style.width.%]="(mois.montant / maximum()) * 100"></span>
+            </span>
+            <strong>{{ mois.montant | number: '1.0-2' }} $</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Derniers paiements</h2>
+      <ul class="derniers">
+        @for (paiement of t.derniers; track paiement.id) {
+          <li>
+            <a [routerLink]="['/etudiants/liste', paiement.etudiant_id]">
+              <strong>{{ paiement.nom }}</strong>
+              <small>Bordereau {{ paiement.numero_bordereau }}</small>
+            </a>
+            <span>
+              <strong>{{ paiement.montant | number: '1.0-2' }} $</strong>
+              <small>{{ paiement.date | date: 'dd/MM/yyyy' }}</small>
+            </span>
+          </li>
+        } @empty {
+          <li>Aucun paiement enregistré.</li>
+        }
+      </ul>
+      @if (t.derniers.length) {
+        <a class="suite" routerLink="/paiements/historique">Voir tout l’historique</a>
+      }
+    </section>
+  </div>
+} @else if (!erreur()) {
+  <p>Chargement…</p>
+}

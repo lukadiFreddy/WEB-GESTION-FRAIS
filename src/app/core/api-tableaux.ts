@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { TypeFrais } from './api-etudiants';
 
 export interface TableauEtudiants {
   annee: string;
@@ -15,6 +16,23 @@ export interface TableauEtudiants {
   derniers: { id: number; matricule: string; nom: string; promotion: string; date: string }[];
 }
 
+export interface TableauPaiements {
+  annee: string;
+  attendu: number;
+  recu: number;
+  promotions: { code: string; attendu: number; recu: number }[];
+  frais: { type: TypeFrais; attendu: number; recu: number }[];
+  mois: { mois: string; montant: number; nombre: number }[];
+  derniers: {
+    id: number;
+    etudiant_id: number;
+    nom: string;
+    numero_bordereau: string;
+    montant: number;
+    date: string;
+  }[];
+}
+
 /** Les chiffres des tableaux de bord. */
 @Service()
 export class ApiTableaux {
@@ -23,5 +41,9 @@ export class ApiTableaux {
 
   etudiants(): Observable<TableauEtudiants> {
     return this.http.get<TableauEtudiants>(`${this.url}/etudiants`);
+  }
+
+  paiements(): Observable<TableauPaiements> {
+    return this.http.get<TableauPaiements>(`${this.url}/paiements`);
   }
 }
