@@ -17,6 +17,14 @@
   box-sizing: border-box;
 }
 
+// Pas d'effet élastique quand on défile au-delà du bord
+html,
+body,
+nav,
+main {
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   background: var(--blanc);
@@ -95,15 +103,24 @@ button {
   outline-offset: 2px;
 }
 
-// En-tête et blocs communs à toutes les pages
 .entete-page {
-  margin-bottom: 1.75rem;
+  // Reste en haut pendant que le contenu défile
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-bottom: 0.75rem;
+  padding: 1.75rem 0 1rem;
+  background: var(--blanc);
+  box-shadow:
+    -2rem 0 var(--blanc),
+    2rem 0 var(--blanc);
 
   h1 {
     margin: 0;
     font-size: 2rem;
     font-weight: 800;
     line-height: 1.2;
+    text-transform: uppercase;
   }
 
   p {

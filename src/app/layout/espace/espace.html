@@ -6,7 +6,12 @@
     aria-controls="menu"
     [attr.aria-expanded]="menuVisible()"
     (click)="menuVisible.set(!menuVisible())"
-  ></button>
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="3.5" width="20" height="17" rx="3" />
+      <path class="trait" d="M17.5 8.5v7" />
+    </svg>
+  </button>
 
   <a class="marque" routerLink="/">
     <span class="logo"></span>
