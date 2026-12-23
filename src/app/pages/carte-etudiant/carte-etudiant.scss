@@ -1,6 +1,7 @@
 // Pensée d'abord pour le téléphone
 main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // rien ne dépasse de l'écran
   gap: 1rem;
   max-width: 30rem;
   margin: 0 auto;
@@ -54,7 +55,8 @@ h3 {
 
 form {
   display: grid;
-
+  grid-template-columns: minmax(0, 1fr);
+  
   label {
     font-size: 1.25rem;
     font-weight: 800;
