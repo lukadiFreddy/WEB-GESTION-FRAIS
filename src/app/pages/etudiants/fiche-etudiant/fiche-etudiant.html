@@ -14,8 +14,16 @@
     <div class="actions">
       <button type="button" (click)="modifier()">Modifier</button>
       @if (anneesLibres().length) {
-        <button class="valider" type="button" (click)="reinscrire()">Réinscrire</button>
+        <button type="button" (click)="reinscrire()">Réinscrire</button>
       }
+      <button
+        class="valider"
+        type="button"
+        routerLink="/paiements/nouveau"
+        [queryParams]="{ etudiant: id() }"
+      >
+        Nouveau paiement
+      </button>
     </div>
   }
 </header>

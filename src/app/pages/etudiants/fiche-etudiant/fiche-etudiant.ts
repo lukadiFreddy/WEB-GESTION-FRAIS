@@ -13,12 +13,13 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, catchError } from 'rxjs';
 import { ApiEtudiants, Fiche, Statut, TITRES_FRAIS } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
 
 @Component({
-  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule],
+  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
   selector: 'app-fiche-etudiant',
   styleUrl: './fiche-etudiant.scss',
   templateUrl: './fiche-etudiant.html',

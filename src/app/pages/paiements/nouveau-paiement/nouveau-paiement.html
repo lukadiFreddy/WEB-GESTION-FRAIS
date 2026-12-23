@@ -1,0 +1,152 @@
+<header class="entete-page">
+  <h1>Nouveau paiement</h1>
+  <p>Ajoutez la photo du bordereau : le formulaire se remplit tout seul.</p>
+</header>
+
+@if (resultat(); as r) {
+  <section class="carte termine">
+    <h2>Paiement de {{ r.montant }} $ enregistré</h2>
+    <p>{{ choisi()?.nom }}, {{ choisi()?.matricule }}</p>
+    <dl>
+      @for (annee of r.solde.annees; track annee.annee) {
+        <div>
+          <dt>{{ annee.annee }}, {{ annee.promotion }}</dt>
+          <dd>
+            {{ annee.reste_total > 0 ? 'Reste ' + annee.reste_total + ' $' : 'Tout est payé' }}
+          </dd>
+        </div>
+      }
+      @if (r.solde.excedent > 0) {
+        <div>
+          <dt>Excédent pour l’année suivante</dt>
+          <dd>{{ r.solde.excedent }} $</dd>
+        </div>
+      }
+    </dl>
+    <div class="actions">
+      <button type="button" [routerLink]="['/etudiants/liste', choisi()?.id]">Voir la fiche</button>
+      <button class="valider" type="button" (click)="recommencer()">Paiement suivant</button>
+    </div>
+  </section>
+} @else {
+  <div class="colonnes">
+    <section class="carte">
+      <h2>Photo du bordereau</h2>
+      <label
+        class="depot"
+        [class.rempli]="apercu()"
+        (dragover)="$event.preventDefault()"
+        (drop)="deposer($event)"
+      >
+        <input
+          #fichier
+          class="invisible"
+          type="file"
+          accept="image/*"
+          (change)="scanner(fichier.files?.[0]); fichier.value = ''"
+        />
+        @if (apercu()) {
+          <img [src]="apercu()" alt="Photo du bordereau" />
+          <span>Changer la photo</span>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h4l1.5-2h5L16 7h4v12H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />
+          </svg>
+          <strong>Prendre ou choisir une photo</strong>
+          <span>Vous pouvez aussi la glisser ici</span>
+        }
+      </label>
+      <p class="remarque" role="status">
+        {{ enLecture() ? 'Lecture du bordereau en cours…' : remarque() }}
+      </p>
+      @if (apercu()) {
+        <a [href]="apercu()" target="_blank">Voir la photo en grand</a>
+      }
+    </section>
+
+    <section class="carte">
+      <h2>Étudiant</h2>
+      @if (choisi(); as e) {
+        <div class="choisi">
+          <span>
+            <strong>{{ e.nom }}</strong>
+            <small>{{ e.matricule }}</small>
+          </span>
+          <button type="button" (click)="choisi.set(null)">Changer</button>
+        </div>
+      } @else {
+        <input
+          type="search"
+          [formControl]="recherche"
+          aria-label="Rechercher l’étudiant"
+          placeholder="Nom, postnom, prénom ou matricule"
+        />
+        @if (suggestions(); as s) {
+          <ul class="suggestions">
+            @for (e of s.data.slice(0, 5); track e.id) {
+              <li>
+                <button type="button" (click)="choisir(e)">
+                  {{ e.nom }} {{ e.postnom }} {{ e.prenom }}
+                  <small>{{ e.matricule }}</small>
+                </button>
+              </li>
+            } @empty {
+              <li class="vide">Aucun étudiant trouvé. Essayez avec un seul nom.</li>
+            }
+          </ul>
+        }
+      }
+
+      <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+        <h2>Paiement</h2>
+        <div class="champs">
+          <div>
+            <label for="numero">Numéro du bordereau</label>
+            <input
+              id="numero"
+              formControlName="numero_bordereau"
+              maxlength="30"
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label for="montant">Montant en dollars</label>
+            <input
+              id="montant"
+              type="number"
+              formControlName="montant"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+            />
+          </div>
+          <div>
+            <label for="date">Date de l’opération</label>
+            <input id="date" type="date" formControlName="date_operation" [max]="aujourdhui()" />
+          </div>
+          <div>
+            <label for="valeur">Date de valeur (facultatif)</label>
+            <input id="valeur" type="date" formControlName="date_valeur" />
+          </div>
+          <div>
+            <label for="motif">Motif (facultatif)</label>
+            <input id="motif" formControlName="motif" maxlength="255" autocomplete="off" />
+          </div>
+          <div>
+            <label for="remettant">Remettant (facultatif)</label>
+            <input id="remettant" formControlName="remettant" maxlength="255" autocomplete="off" />
+          </div>
+        </div>
+
+        @if (erreur()) {
+          <p class="erreur" role="alert">{{ erreur() }}</p>
+        }
+        <div class="actions">
+          <button class="valider" type="submit" [disabled]="enCours() || enLecture()">
+            {{ enCours() ? 'Enregistrement…' : 'Enregistrer le paiement' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

@@ -24,13 +24,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'etudiants/tableau-de-bord' },
       // Les vraies pages s'ajoutent ici, avant les pages provisoires
-
       {
         path: 'etudiants/tableau-de-bord',
         loadComponent: () =>
           import('./pages/etudiants/bord-etudiants/bord-etudiants').then((m) => m.BordEtudiants),
       },
-
       {
         path: 'etudiants/liste',
         loadComponent: () =>
@@ -45,6 +43,13 @@ export const routes: Routes = [
         path: 'etudiants/nouveau',
         loadComponent: () =>
           import('./pages/etudiants/nouvel-etudiant/nouvel-etudiant').then((m) => m.NouvelEtudiant),
+      },
+      {
+        path: 'paiements/nouveau',
+        loadComponent: () =>
+          import('./pages/paiements/nouveau-paiement/nouveau-paiement').then(
+            (m) => m.NouveauPaiement,
+          ),
       },
       {
         path: 'verrou',

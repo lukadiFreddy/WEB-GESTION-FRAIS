@@ -1,0 +1,147 @@
+.colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.depot {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  min-height: 16rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 2px dashed var(--bordure);
+  border-radius: 1rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.3s;
+
+  &:hover {
+    background: var(--survol);
+  }
+
+  &:focus-within {
+    outline: 3px solid rgb(0 0 0 / 10%);
+  }
+
+  &.rempli {
+    border: 1px solid var(--trait);
+  }
+
+  span {
+    color: var(--gris);
+    font-weight: 400;
+  }
+
+  svg {
+    width: 2.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 22rem;
+    border-radius: 0.5rem;
+  }
+}
+
+.remarque {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  color: var(--noir);
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+input {
+  width: 100%;
+}
+
+input[type='search'],
+.choisi {
+  margin-top: 1rem;
+}
+
+.choisi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--survol);
+}
+
+.suggestions {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    width: 100%;
+    margin-top: 0.35rem;
+    border-color: var(--trait);
+    text-align: left;
+  }
+
+  .vide {
+    color: var(--gris);
+  }
+}
+
+small {
+  display: block;
+  color: var(--gris);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+form {
+  margin-top: 1.75rem;
+}
+
+.champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: 1rem 1.25rem;
+  margin: 1rem 0;
+
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+}
+
+.termine {
+  max-width: 40rem;
+
+  h2 {
+    color: var(--vert);
+  }
+
+  dl {
+    margin: 1.25rem 0;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-top: 1px solid var(--trait);
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+}
