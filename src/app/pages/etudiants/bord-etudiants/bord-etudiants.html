@@ -1,0 +1,77 @@
+<header class="entete-page">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Étudiants{{ tableau() ? ' de l’année ' + tableau()?.annee : '' }}</p>
+  </div>
+  <button class="valider" type="button" routerLink="/etudiants/nouveau">Nouvel étudiant</button>
+</header>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+@if (tableau(); as t) {
+  <dl class="chiffres">
+    <div class="carte principal">
+      <dt>Étudiants inscrits</dt>
+      <dd>{{ t.total }}</dd>
+      <dd class="detail">{{ t.femmes }} femmes, {{ t.hommes }} hommes</dd>
+    </div>
+    <div class="carte">
+      <dt>Nouveaux</dt>
+      <dd>{{ t.nouveaux }}</dd>
+      <dd class="detail">Paient l’inscription</dd>
+    </div>
+    <div class="carte">
+      <dt>Anciens</dt>
+      <dd>{{ t.anciens }}</dd>
+      <dd class="detail">Paient la réinscription</dd>
+    </div>
+    <div class="carte">
+      <dt>Carte autorisée</dt>
+      <dd>{{ t.en_regle }}</dd>
+      <dd class="detail">{{ t.total - t.en_regle }} pas encore en règle</dd>
+    </div>
+  </dl>
+
+  <div class="blocs">
+    <section class="carte">
+      <h2>Étudiants par promotion</h2>
+      <ul class="barres">
+        @for (promotion of t.promotions; track promotion.code) {
+          <li>
+            <span>{{ promotion.code }}</span>
+            <span class="piste">
+              <span class="barre" [style.width.%]="(promotion.total / maximum()) * 100"></span>
+            </span>
+            <strong>{{ promotion.total }}</strong>
+          </li>
+        } @empty {
+          <li>Aucune promotion.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Derniers inscrits</h2>
+      <ul class="derniers">
+        @for (etudiant of t.derniers; track etudiant.id) {
+          <li>
+            <a [routerLink]="['/etudiants/liste', etudiant.id]">
+              <strong>{{ etudiant.nom }}</strong>
+              <small>{{ etudiant.matricule }}</small>
+            </a>
+            <span>
+              {{ etudiant.promotion }}
+              <small>{{ etudiant.date | date: 'dd/MM/yyyy' }}</small>
+            </span>
+          </li>
+        } @empty {
+          <li>Aucun étudiant inscrit cette année.</li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else if (!erreur()) {
+  <p>Chargement…</p>
+}
