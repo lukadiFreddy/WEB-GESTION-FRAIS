@@ -1,1 +1,73 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --blanc: #fff;
+  --noir: #111;
+  --gris: #595959;
+  --bordure: #8c8c8c;
+  --vert: #157a35;
+  --rouge: #b91c1c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--blanc);
+  color: var(--noir);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.375rem;
+  background: var(--blanc);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border-color: var(--noir);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  // Vert : enregistrer, valider
+  &.valider {
+    border-color: var(--vert);
+    background: var(--vert);
+    color: var(--blanc);
+  }
+
+  // Rouge : annuler un paiement, désactiver, supprimer
+  &.danger {
+    border-color: var(--rouge);
+    background: var(--rouge);
+    color: var(--blanc);
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--noir);
+  outline-offset: 2px;
+}
+
+.erreur {
+  color: var(--rouge);
+  font-weight: 600;
+}
