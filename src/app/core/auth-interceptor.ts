@@ -7,7 +7,9 @@ import { Auth } from './auth';
 
 /** Ajoute le jeton aux appels de l'API et ferme la session s'il n'est plus valable. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(environment.apiUrl)) {
+  // Page du QR code : publique, un PIN faux ne doit pas déconnecter l'agent
+  const publique = req.url.startsWith(`${environment.apiUrl}/cartes/`);
+  if (publique || !req.url.startsWith(environment.apiUrl)) {
     return next(req);
   }
 

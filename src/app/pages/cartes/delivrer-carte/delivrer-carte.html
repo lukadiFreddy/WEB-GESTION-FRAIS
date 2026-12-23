@@ -1,1 +1,173 @@
-<p>delivrer-carte works!</p>
+<header class="entete-page">
+  <h1>Délivrer une carte</h1>
+  <p>Ajouter la photo, créer la carte avec son PIN, puis imprimer le PDF.</p>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+<div class="colonnes">
+  <section class="carte">
+    <h2>Étudiant</h2>
+    @if (fiche(); as f) {
+      <div class="choisi">
+        <span>
+          <strong>{{ nom() }}</strong>
+          <small>{{ f.etudiant.matricule }}</small>
+        </span>
+        <button type="button" (click)="choisir(null)">Changer</button>
+      </div>
+
+      @if (inscription(); as i) {
+        <dl>
+          <div>
+            <dt>Année et promotion</dt>
+            <dd>{{ i.annee }}, {{ i.promotion }}</dd>
+          </div>
+          <div>
+            <dt>{{ i.postes[0].type === 'inscription' ? 'Inscription' : 'Réinscription' }}</dt>
+            <dd [class.refus]="!i.carte_imprimable">
+              {{ i.carte_imprimable ? 'Payée' : 'Reste ' + i.postes[0].reste + ' $' }}
+            </dd>
+          </div>
+          <div>
+            <dt>Carte</dt>
+            <dd>
+              {{
+                f.carte
+                  ? 'Créée le ' + (f.carte.created_at | date: 'dd/MM/yyyy')
+                  : 'Pas encore créée'
+              }}
+            </dd>
+          </div>
+        </dl>
+
+        @if (!i.carte_imprimable) {
+          <p class="note">
+            La carte sera autorisée quand l’inscription ou la réinscription sera entièrement payée.
+          </p>
+          <div class="actions">
+            <button
+              class="valider"
+              type="button"
+              routerLink="/paiements/nouveau"
+              [queryParams]="{ etudiant: f.etudiant.id }"
+            >
+              Nouveau paiement
+            </button>
+          </div>
+        } @else if (f.carte) {
+          <div class="actions">
+            <button class="rouge" type="button" (click)="ouvrir('remplacer')">
+              Remplacer la carte
+            </button>
+            <button type="button" [disabled]="enCours()" (click)="nouveauPin()">Nouveau PIN</button>
+            <button class="valider" type="button" [disabled]="enCours()" (click)="ouvrirPdf()">
+              Ouvrir le PDF
+            </button>
+          </div>
+        } @else {
+          @if (!photo()) {
+            <p class="note">Ajoutez d’abord la photo de l’étudiant.</p>
+          }
+          <div class="actions">
+            <button
+              class="valider"
+              type="button"
+              [disabled]="enCours() || !photo()"
+              (click)="creer()"
+            >
+              Créer la carte
+            </button>
+          </div>
+        }
+      } @else if (anneeActive()) {
+        <p class="note">Cet étudiant n’est pas inscrit pour l’année {{ anneeActive() }}.</p>
+        <div class="actions">
+          <button type="button" [routerLink]="['/etudiants/liste', f.etudiant.id]">
+            Ouvrir sa fiche
+          </button>
+        </div>
+      }
+    } @else {
+      <input
+        type="search"
+        [formControl]="recherche"
+        aria-label="Rechercher l’étudiant"
+        placeholder="Nom, postnom, prénom ou matricule"
+      />
+      @if (suggestions(); as s) {
+        <ul class="suggestions">
+          @for (e of s.data.slice(0, 5); track e.id) {
+            <li>
+              <button type="button" (click)="choisir(e.id)">
+                {{ e.nom }} {{ e.postnom }} {{ e.prenom }}
+                <small>{{ e.matricule }}</small>
+              </button>
+            </li>
+          } @empty {
+            <li class="note">Aucun étudiant trouvé. Essayez avec un seul nom.</li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  @if (fiche()) {
+    <section class="carte">
+      <h2>Photo</h2>
+      <label class="photo">
+        <input
+          #fichier
+          class="invisible"
+          type="file"
+          accept="image/*"
+          (change)="choisirPhoto(fichier.files?.[0]); fichier.value = ''"
+        />
+        @if (photo()) {
+          <img [src]="photo()" alt="Photo de l’étudiant" />
+        } @else {
+          <span class="vide">Aucune photo</span>
+        }
+        <span class="bouton">{{ photo() ? 'Changer la photo' : 'Ajouter la photo' }}</span>
+      </label>
+    </section>
+  }
+</div>
+
+<dialog #dialogue aria-labelledby="titre-dialogue" (close)="vider()">
+  @switch (fenetre()) {
+    @case ('photo') {
+      <h2 id="titre-dialogue">Cadrer la photo</h2>
+      @if (aRecadrer(); as image) {
+        <app-recadrage [photo]="image" (valide)="envoyerPhoto($event)" (annule)="fermer()" />
+      }
+    }
+    @case ('pin') {
+      <h2 id="titre-dialogue">PIN de {{ nom() }}</h2>
+      <p class="pin">{{ pin() }}</p>
+      <p>
+        Donnez ce PIN à l’étudiant maintenant. Il ne sera <strong>plus jamais affiché</strong> :
+        s’il l’oublie, il faudra créer un nouveau PIN.
+      </p>
+      <div class="actions">
+        <button class="valider" type="button" (click)="fermer()">C’est noté</button>
+      </div>
+    }
+    @case ('remplacer') {
+      <h2 id="titre-dialogue">Remplacer la carte ?</h2>
+      <p>
+        À utiliser si la carte est perdue ou abîmée. L’ancienne carte et son PIN ne marcheront plus
+        : il faudra imprimer la nouvelle.
+      </p>
+      <div class="actions">
+        <button type="button" (click)="fermer()">Annuler</button>
+        <button class="danger" type="button" [disabled]="enCours()" (click)="creer()">
+          Remplacer
+        </button>
+      </div>
+    }
+  }
+</dialog>

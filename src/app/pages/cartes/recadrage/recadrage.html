@@ -1,1 +1,40 @@
-<p>recadrage works!</p>
+<p>Glissez la photo pour placer le visage au milieu du cadre.</p>
+
+<div
+  class="cadre"
+  tabindex="0"
+  role="group"
+  aria-label="Position de la photo, à déplacer avec la souris ou les flèches"
+  (pointerdown)="saisir($event)"
+  (pointermove)="glisser($event)"
+  (keydown)="fleche($event)"
+>
+  <img
+    #image
+    alt=""
+    draggable="false"
+    [src]="adresse()"
+    [style.width.px]="largeur()"
+    [style.height.px]="hauteur()"
+    [style.left.px]="gauche()"
+    [style.top.px]="haut()"
+    (load)="chargee(image)"
+  />
+</div>
+
+<label for="zoom">Agrandir</label>
+<input
+  #reglage
+  id="zoom"
+  type="range"
+  min="1"
+  max="4"
+  step="0.05"
+  [value]="zoom()"
+  (input)="zoom.set(+reglage.value)"
+/>
+
+<div class="actions">
+  <button type="button" (click)="annule.emit()">Annuler</button>
+  <button class="valider" type="button" (click)="valider()">Utiliser cette photo</button>
+</div>

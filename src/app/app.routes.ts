@@ -17,6 +17,12 @@ const pagesAVenir: Routes = MENU.flatMap((module) =>
 
 export const routes: Routes = [
   { path: 'connexion', component: Connexion, canActivate: [inviteGuard] },
+  // Page publique ouverte par le QR code de la carte
+  {
+    path: 'carte/:jeton',
+    loadComponent: () =>
+      import('./pages/carte-etudiant/carte-etudiant').then((m) => m.CarteEtudiant),
+  },
   {
     path: '',
     component: Espace,

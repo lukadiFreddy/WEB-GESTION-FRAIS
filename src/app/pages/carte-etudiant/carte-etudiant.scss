@@ -1,0 +1,151 @@
+// Pensée d'abord pour le téléphone
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  p {
+    margin: 0;
+    color: var(--gris);
+  }
+}
+
+.logo {
+  width: 2.75rem;
+  height: 3.8rem;
+  background: url('/logo-isipa.jpg') left center / contain no-repeat;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.identite {
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    color: var(--gris);
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+form {
+  display: grid;
+
+  label {
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  input {
+    margin-top: 1rem;
+    font-size: 1.75rem;
+    letter-spacing: 0.5rem;
+    text-align: center;
+  }
+
+  .erreur {
+    margin-top: 0.75rem;
+    color: var(--rouge);
+  }
+
+  button {
+    margin-top: 1.25rem;
+  }
+}
+
+.aide {
+  margin: 0;
+  color: var(--gris);
+  text-align: center;
+}
+
+// Le chiffre important ressort en noir
+.carte .reste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.75rem;
+  background: var(--noir);
+  color: var(--blanc);
+
+  strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+}
+
+ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poste {
+  padding: 0.5rem 0;
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.piste {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--trait);
+}
+
+.barre {
+  display: block;
+  height: 0.75rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--vert);
+}
+
+.paiement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+
+  & + & {
+    border-top: 1px solid var(--trait);
+  }
+}
+
+small {
+  display: block;
+  color: var(--gris);
+  font-size: 0.95rem;
+}

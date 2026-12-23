@@ -2,6 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Fiche, Identite } from './api-etudiants';
+
+/** Ce que l'étudiant voit après avoir scanné sa carte et entré son PIN. */
+export interface Consultation {
+  etudiant: Omit<Identite, 'telephone'> & { matricule: string };
+  solde: Fiche['solde'];
+  paiements: { numero_bordereau: string; montant: string; date_operation: string }[];
+}
 
 @Service()
 export class ApiCartes {
@@ -29,5 +37,13 @@ export class ApiCartes {
 
   pdf(etudiant: number): Observable<Blob> {
     return this.http.get(`${this.url}/${etudiant}/carte.pdf`, { responseType: 'blob' });
+  }
+
+  /** Page publique : le jeton vient du QR code, sans connexion. */
+  consulter(jeton: string, pin: string): Observable<Consultation> {
+    return this.http.post<Consultation>(
+      `${environment.apiUrl}/cartes/${encodeURIComponent(jeton)}`,
+      { pin },
+    );
   }
 }

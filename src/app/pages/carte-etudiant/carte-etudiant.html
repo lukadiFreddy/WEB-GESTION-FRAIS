@@ -1,0 +1,97 @@
+<main>
+  <header>
+    <div class="logo" role="img" aria-label="Logo de l’ISIPA"></div>
+    <div>
+      <h1>Mes frais</h1>
+      <p>ISIPA</p>
+    </div>
+  </header>
+
+  @if (consultation(); as c) {
+    <section class="identite">
+      <h2>{{ nom() }}</h2>
+      <p>{{ c.etudiant.matricule }}</p>
+    </section>
+
+    @for (annee of annees(); track annee.annee) {
+      <section class="carte">
+        <h3>{{ annee.annee }}, {{ annee.promotion }}</h3>
+        <p class="reste">
+          @if (annee.reste_total > 0) {
+            <span>Reste à payer</span>
+            <strong>{{ annee.reste_total | number: '1.0-2' }} $</strong>
+          } @else {
+            <strong>Tout est payé</strong>
+          }
+        </p>
+        <ul>
+          @for (poste of annee.postes; track poste.type) {
+            <li class="poste">
+              <span class="ligne">
+                <strong>{{ titres[poste.type] }}</strong>
+                <span>
+                  {{ poste.paye | number: '1.0-2' }} $ sur {{ poste.du | number: '1.0-2' }} $
+                </span>
+              </span>
+              <span class="piste">
+                <span
+                  class="barre"
+                  [style.width.%]="poste.du ? (poste.paye / poste.du) * 100 : 0"
+                ></span>
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p>Vous n’êtes inscrit pour aucune année.</p>
+    }
+
+    @if (c.solde.excedent > 0) {
+      <p class="carte">
+        Vous avez un excédent de <strong>{{ c.solde.excedent | number: '1.0-2' }} $</strong>. Il
+        servira pour l’année suivante.
+      </p>
+    }
+
+    <section class="carte">
+      <h3>Mes paiements</h3>
+      <ul>
+        @for (paiement of paiements(); track paiement.numero_bordereau) {
+          <li class="paiement">
+            <span>
+              {{ paiement.date_operation | date: 'dd/MM/yyyy' }}
+              <small>Bordereau {{ paiement.numero_bordereau }}</small>
+            </span>
+            <strong>{{ +paiement.montant | number: '1.0-2' }} $</strong>
+          </li>
+        } @empty {
+          <li>Aucun paiement enregistré.</li>
+        }
+      </ul>
+    </section>
+
+    <button type="button" (click)="fermer()">Fermer</button>
+  } @else {
+    <form class="carte" [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+      <label for="pin">Votre PIN</label>
+      <p>Les 6 chiffres reçus avec votre carte.</p>
+      <input
+        id="pin"
+        type="password"
+        formControlName="pin"
+        inputmode="numeric"
+        maxlength="6"
+        autocomplete="off"
+        placeholder="••••••"
+      />
+      @if (erreur()) {
+        <p class="erreur" role="alert">{{ erreur() }}</p>
+      }
+      <button class="valider" type="submit" [disabled]="enCours()">
+        {{ enCours() ? 'Vérification…' : 'Voir mes frais' }}
+      </button>
+    </form>
+    <p class="aide">PIN oublié ou carte perdue ? Adressez-vous à l’ISIPA.</p>
+  }
+</main>
