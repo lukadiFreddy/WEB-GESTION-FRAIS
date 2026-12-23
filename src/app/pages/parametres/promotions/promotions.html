@@ -1,7 +1,7 @@
 <header class="entete-page">
   <div>
     <h1>Promotions</h1>
-    <p>Créer, renommer ou retirer une promotion.</p>
+    <p>Créer, modifier, désactiver ou supprimer une promotion.</p>
   </div>
   <button class="valider" type="button" (click)="ouvrir(null)">Nouvelle promotion</button>
 </header>
@@ -18,7 +18,7 @@
         <th>Promotion</th>
         <th>Inscriptions</th>
         <th>État</th>
-        <th><span class="invisible">Actions</span></th>
+        <th class="colonne-actions">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -31,20 +31,18 @@
           <td data-titre="Inscriptions">{{ promotion.inscriptions_count }}</td>
           <td data-titre="État">
             <span class="etat" [class.inactif]="!promotion.active">
-              {{ promotion.active ? 'Active' : 'Retirée' }}
+              {{ promotion.active ? 'Active' : 'Désactivée' }}
             </span>
           </td>
           <td>
             <div class="actions">
               <button type="button" (click)="ouvrir(promotion)">Modifier</button>
               <button type="button" [disabled]="enCours()" (click)="basculer(promotion)">
-                {{ promotion.active ? 'Retirer' : 'Remettre' }}
+                {{ promotion.active ? 'Désactiver' : 'Activer' }}
               </button>
-              @if (promotion.inscriptions_count === 0) {
-                <button class="rouge" type="button" (click)="confirmerSuppression(promotion)">
-                  Supprimer
-                </button>
-              }
+              <button class="rouge" type="button" (click)="confirmerSuppression(promotion)">
+                Supprimer
+              </button>
             </div>
           </td>
         </tr>
@@ -61,7 +59,16 @@
 
 <dialog #fenetre aria-labelledby="titre-fenetre">
   <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
-    @if (suppression()) {
+    @if (bloquee()) {
+      <h2 id="titre-fenetre">{{ choisie()?.code }} ne peut pas être supprimée</h2>
+      <p>
+        Des étudiants y sont inscrits ({{ choisie()?.inscriptions_count }}). Leur inscription et
+        leurs paiements en dépendent.
+      </p>
+      @if (choisie()?.active) {
+        <p>Désactivez-la : elle ne sera plus proposée, et rien ne sera perdu.</p>
+      }
+    } @else if (suppression()) {
       <h2 id="titre-fenetre">Supprimer {{ choisie()?.code }} ?</h2>
       <p>La promotion et ses montants seront effacés définitivement.</p>
     } @else {
@@ -117,10 +124,14 @@
     }
 
     <div class="actions">
-      <button type="button" (click)="fermer()">Annuler</button>
-      <button type="submit" [class]="suppression() ? 'danger' : 'valider'" [disabled]="enCours()">
-        {{ suppression() ? 'Supprimer' : 'Enregistrer' }}
-      </button>
+      <button type="button" (click)="fermer()">{{ bloquee() ? 'Fermer' : 'Annuler' }}</button>
+      @if (!bloquee()) {
+        <button type="submit" [class]="suppression() ? 'danger' : 'valider'" [disabled]="enCours()">
+          {{ suppression() ? 'Supprimer' : 'Enregistrer' }}
+        </button>
+      } @else if (choisie()?.active) {
+        <button class="valider" type="submit" [disabled]="enCours()">Désactiver</button>
+      }
     </div>
   </form>
 </dialog>

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ApiPromotions, Montants, Promotion } from '../../../core/api-promotions';
@@ -19,6 +19,10 @@ export class Promotions {
   protected readonly promotions = signal<Promotion[] | null>(null);
   protected readonly choisie = signal<Promotion | null>(null); // null : on crée une promotion
   protected readonly suppression = signal(false);
+  /** Une promotion qui a des étudiants ne se supprime pas : on propose de la désactiver. */
+  protected readonly bloquee = computed(
+    () => this.suppression() && !!this.choisie()?.inscriptions_count,
+  );
   protected readonly enCours = signal(false);
   protected readonly info = signal('');
   protected readonly erreurPage = signal('');
@@ -63,6 +67,12 @@ export class Promotions {
 
   protected enregistrer(): void {
     const promotion = this.choisie();
+    if (this.bloquee() && promotion) {
+      if (promotion.active) {
+        this.basculer(promotion);
+      }
+      return;
+    }
     if (this.suppression() && promotion) {
       this.executer(this.api.supprimer(promotion.id), `${promotion.code} est supprimée.`);
       return;
@@ -86,12 +96,12 @@ export class Promotions {
     }
   }
 
-  /** Retire la promotion des nouvelles inscriptions, ou la remet. */
+  /** Désactive la promotion pour les nouvelles inscriptions, ou la réactive. */
   protected basculer(promotion: Promotion): void {
     const active = !promotion.active;
     this.executer(
       this.api.modifier(promotion.id, { active }),
-      `${promotion.code} est ${active ? 'remise' : 'retirée'}.`,
+      `${promotion.code} est ${active ? 'activée' : 'désactivée'}.`,
     );
   }
 
