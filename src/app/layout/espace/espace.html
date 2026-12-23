@@ -1,14 +1,12 @@
 <header class="barre">
   <button
-    class="icone"
+    class="bascule"
     type="button"
     aria-label="Afficher ou masquer le menu"
     aria-controls="menu"
     [attr.aria-expanded]="menuVisible()"
     (click)="menuVisible.set(!menuVisible())"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16" /></svg>
-  </button>
+  ></button>
 
   <a class="marque" routerLink="/">
     <span class="logo"></span>
@@ -48,7 +46,7 @@
         <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
 
-      @if (ouverts().has(module.chemin)) {
+      <div class="volet" [class.ouvert]="ouverts().has(module.chemin)" [inert]="!ouverts().has(module.chemin)">
         <ul>
           @for (lien of module.liens; track lien.chemin) {
             <li>
@@ -61,7 +59,7 @@
             </li>
           }
         </ul>
-      }
+      </div>
     }
   </nav>
 

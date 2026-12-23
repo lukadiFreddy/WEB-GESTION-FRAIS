@@ -35,7 +35,7 @@ button {
   min-height: 3rem;
   padding: 0.6rem 1rem 0.4rem; // cette police est placée un peu haut : on la recentre
   border: 1px solid var(--bordure);
-  border-radius: 0.375rem;
+  border-radius: 0.75rem;
   background: var(--blanc);
   color: inherit;
   font: inherit;
@@ -57,8 +57,8 @@ button {
   font-weight: 600;
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background 0.3s,
+    border-color 0.3s;
 
   &:hover:not(:disabled) {
     background: var(--survol);
@@ -115,7 +115,7 @@ button {
 .carte {
   padding: 1.5rem;
   border: 1px solid var(--trait);
-  border-radius: 0.5rem;
+  border-radius: 1rem;
   background: var(--blanc);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 4%);
 
@@ -134,4 +134,14 @@ button {
 .erreur {
   color: var(--rouge);
   font-weight: 600;
+}
+
+// Animations coupées si l'ordinateur ou le téléphone le demande
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
