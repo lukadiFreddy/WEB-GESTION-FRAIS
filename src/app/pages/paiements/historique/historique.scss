@@ -1,0 +1,106 @@
+.filtres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.75rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  input,
+  select {
+    width: 100%;
+  }
+}
+
+.total {
+  margin: 1rem 0 0.5rem;
+  color: var(--gris);
+
+  strong {
+    color: var(--noir);
+  }
+}
+
+td a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.montant {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.barre {
+  color: var(--gris);
+  text-decoration: line-through;
+}
+
+.refus {
+  color: var(--rouge);
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 45vh;
+  margin: 1rem auto 0;
+  border-radius: 0.75rem;
+}
+
+.sans-photo {
+  margin: 1rem 0 0;
+  padding: 2rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--survol);
+  color: var(--gris);
+  text-align: center;
+}
+
+dl {
+  margin: 1rem 0 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+// Sur ordinateur, la recherche est plus large et les boutons restent sur une ligne
+@media (min-width: 64rem) {
+  .filtres {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .colonne-actions {
+    width: 1%;
+  }
+
+  td .actions {
+    flex-wrap: nowrap;
+  }
+}

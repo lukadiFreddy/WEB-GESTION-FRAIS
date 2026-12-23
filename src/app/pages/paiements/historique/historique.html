@@ -1,0 +1,193 @@
+<header class="entete-page">
+  <div>
+    <h1>Historique</h1>
+    <p>Retrouver un paiement et son bordereau.</p>
+  </div>
+  <button class="valider" type="button" routerLink="/paiements/nouveau">Nouveau paiement</button>
+</header>
+
+<form class="filtres" [formGroup]="filtres" role="search">
+  <div>
+    <label for="q">Recherche</label>
+    <input id="q" type="search" formControlName="q" placeholder="Bordereau, nom ou matricule" />
+  </div>
+  <div>
+    <label for="etat">État</label>
+    <select id="etat" formControlName="etat">
+      <option value="">Tous</option>
+      <option value="valide">Valides</option>
+      <option value="annule">Annulés</option>
+    </select>
+  </div>
+  <div>
+    <label for="du">Du</label>
+    <input id="du" type="date" formControlName="du" />
+  </div>
+  <div>
+    <label for="au">Au</label>
+    <input id="au" type="date" formControlName="au" />
+  </div>
+</form>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+@if (page(); as p) {
+  <p class="total" role="status">
+    {{ p.total }} {{ p.total > 1 ? 'paiements' : 'paiement' }},
+    <strong>{{ p.recu | number: '1.0-2' }} $ reçus</strong>
+  </p>
+
+  <table class="tableau">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Étudiant</th>
+        <th>Bordereau</th>
+        <th>Montant</th>
+        <th>État</th>
+        <th class="colonne-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (paiement of p.data; track paiement.id) {
+        <tr>
+          <td data-titre="Date">{{ paiement.date_operation | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <a [routerLink]="['/etudiants/liste', paiement.etudiant.id]">{{ nom(paiement) }}</a>
+            <small>{{ paiement.etudiant.matricule }}</small>
+          </td>
+          <td data-titre="Bordereau">{{ paiement.numero_bordereau }}</td>
+          <td data-titre="Montant" class="montant" [class.barre]="paiement.annule_le">
+            {{ +paiement.montant }} $
+          </td>
+          <td data-titre="État">
+            <span class="etat" [class.refus]="paiement.annule_le">
+              {{ paiement.annule_le ? 'Annulé' : 'Valide' }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" (click)="voir(paiement)">Voir</button>
+              @if (estAdmin()) {
+                <button
+                  class="rouge"
+                  type="button"
+                  [disabled]="paiement.annule_le"
+                  (click)="demanderAnnulation(paiement)"
+                >
+                  Annuler
+                </button>
+              }
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">Aucun paiement trouvé.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (p.last_page > 1) {
+    <nav class="pages" aria-label="Pages">
+      <button type="button" [disabled]="p.current_page === 1" (click)="allerA(p.current_page - 1)">
+        Précédent
+      </button>
+      <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+      <button
+        type="button"
+        [disabled]="p.current_page === p.last_page"
+        (click)="allerA(p.current_page + 1)"
+      >
+        Suivant
+      </button>
+    </nav>
+  }
+} @else if (!erreurPage()) {
+  <p>Chargement…</p>
+}
+
+<dialog #fenetre aria-labelledby="titre-fenetre" (close)="viderPhoto()">
+  @if (choisi(); as c) {
+    @if (annulation()) {
+      <form [formGroup]="formulaire" (ngSubmit)="annuler()" novalidate>
+        <h2 id="titre-fenetre">Annuler le paiement {{ c.numero_bordereau }} ?</h2>
+        <p>
+          {{ nom(c) }}, {{ +c.montant }} $. Le solde de l’étudiant sera recalculé et le bordereau
+          pourra être enregistré à nouveau.
+        </p>
+        <label for="motif">Raison de l’annulation</label>
+        <input
+          id="motif"
+          formControlName="motif"
+          maxlength="255"
+          placeholder="Montant mal saisi"
+          autocomplete="off"
+        />
+        @if (erreur()) {
+          <p class="erreur" role="alert">{{ erreur() }}</p>
+        }
+        <div class="actions">
+          <button type="button" (click)="fermer()">Fermer</button>
+          <button class="danger" type="submit" [disabled]="enCours()">Annuler le paiement</button>
+        </div>
+      </form>
+    } @else {
+      <h2 id="titre-fenetre">Bordereau {{ c.numero_bordereau }}</h2>
+
+      @if (photo()) {
+        <a class="photo" [href]="photo()" target="_blank" title="Voir en grand">
+          <img [src]="photo()" alt="Photo du bordereau" />
+        </a>
+      } @else {
+        <p class="sans-photo" role="status">
+          {{ c.image ? erreurPhoto() || 'Chargement de la photo…' : 'Aucune photo enregistrée.' }}
+        </p>
+      }
+
+      <dl>
+        <div>
+          <dt>Étudiant</dt>
+          <dd>{{ nom(c) }}</dd>
+        </div>
+        <div>
+          <dt>Montant</dt>
+          <dd>{{ +c.montant }} $</dd>
+        </div>
+        <div>
+          <dt>Date de l’opération</dt>
+          <dd>{{ c.date_operation | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        @if (c.motif) {
+          <div>
+            <dt>Motif</dt>
+            <dd>{{ c.motif }}</dd>
+          </div>
+        }
+        @if (c.remettant) {
+          <div>
+            <dt>Remettant</dt>
+            <dd>{{ c.remettant }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Enregistré par</dt>
+          <dd>{{ c.agent.name }}, le {{ c.created_at | date: 'dd/MM/yyyy à HH:mm' }}</dd>
+        </div>
+        @if (c.annule_le) {
+          <div class="refus">
+            <dt>Annulé par</dt>
+            <dd>{{ c.annulateur?.name }} : {{ c.motif_annulation }}</dd>
+          </div>
+        }
+      </dl>
+      <div class="actions">
+        <button type="button" (click)="fermer()">Fermer</button>
+      </div>
+    }
+  }
+</dialog>
