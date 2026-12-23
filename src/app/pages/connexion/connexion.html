@@ -1,21 +1,66 @@
 <main>
-  <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+  <section class="presentation">
     <div class="logo" role="img" aria-label="Logo de l’ISIPA"></div>
-    <h1>Gestion des frais</h1>
-    <p class="aide">Connectez-vous avec votre compte.</p>
+    <h1>GESTION-FRAIS</h1>
+    <p class="texte">
+      Application de l’Institut Supérieur d’Informatique, Programmation et Analyse pour enregistrer
+      les bordereaux, suivre le solde de chaque étudiant et délivrer les cartes d’étudiant.
+    </p>
+  </section>
 
-    <label for="email">Adresse e-mail</label>
-    <input id="email" type="email" formControlName="email" autocomplete="username" />
+  <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+    <h2>Connexion</h2>
+    <p class="aide">Saisissez votre e-mail et votre mot de passe.</p>
 
-    <label for="password">Mot de passe</label>
-    <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    <label for="email">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7" /></svg>
+      E-mail <span class="requis" aria-hidden="true">(*)</span>
+    </label>
+    <input
+      id="email"
+      type="email"
+      formControlName="email"
+      autocomplete="username"
+      placeholder="Votre e-mail"
+      required
+    />
+
+    <label for="password">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      Mot de passe <span class="requis" aria-hidden="true">(*)</span>
+    </label>
+    <div class="secret">
+      <input
+        id="password"
+        [type]="visible() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        placeholder="Votre mot de passe"
+        required
+      />
+      <button
+        class="oeil"
+        type="button"
+        aria-label="Afficher le mot de passe"
+        [attr.aria-pressed]="visible()"
+        (click)="visible.set(!visible())"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          @if (visible()) {
+            <path d="M4 4l16 16" />
+          }
+        </svg>
+      </button>
+    </div>
 
     @if (erreur()) {
       <p class="erreur" role="alert">{{ erreur() }}</p>
     }
 
     <button class="valider" type="submit" [disabled]="enCours()">
-      {{ enCours() ? 'Connexion…' : 'Se connecter' }}
+      {{ enCours() ? 'Connexion…' : 'Connexion' }}
     </button>
   </form>
 </main>

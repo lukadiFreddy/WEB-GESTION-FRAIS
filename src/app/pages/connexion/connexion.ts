@@ -16,6 +16,7 @@ export class Connexion {
 
   protected readonly enCours = signal(false);
   protected readonly erreur = signal('');
+  protected readonly visible = signal(false);
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],

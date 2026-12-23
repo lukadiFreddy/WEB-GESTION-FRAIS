@@ -1,0 +1,62 @@
+export interface Lien {
+  titre: string;
+  chemin: string;
+  description: string;
+}
+
+export interface Module {
+  titre: string;
+  chemin: string;
+  /** Dessin de l'icône (tracé SVG, 24 × 24) */
+  icone: string;
+  adminSeulement?: boolean;
+  liens: Lien[];
+}
+
+/** Le menu et les pages de l'application : ajouter une ligne ici suffit pour qu'elle apparaisse. */
+export const MENU: Module[] = [
+  {
+    titre: 'Étudiants',
+    chemin: 'etudiants',
+    icone: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6',
+    liens: [
+      { titre: 'Tableau de bord', chemin: 'tableau-de-bord', description: 'Vue d’ensemble des étudiants de l’année.' },
+      { titre: 'Liste des étudiants', chemin: 'liste', description: 'Rechercher un étudiant et ouvrir sa fiche.' },
+      { titre: 'Nouvel étudiant', chemin: 'nouveau', description: 'Inscrire ou réinscrire un étudiant.' },
+    ],
+  },
+  {
+    titre: 'Paiements',
+    chemin: 'paiements',
+    icone: 'M3 6h18v12H3zM3 10h18M7 15h4',
+    liens: [
+      { titre: 'Tableau de bord', chemin: 'tableau-de-bord', description: 'Montants reçus et restes à payer.' },
+      { titre: 'Nouveau paiement', chemin: 'nouveau', description: 'Scanner un bordereau et enregistrer le paiement.' },
+      { titre: 'Historique', chemin: 'historique', description: 'Retrouver un paiement et son bordereau.' },
+    ],
+  },
+  {
+    titre: 'Cartes',
+    chemin: 'cartes',
+    icone: 'M3 5h18v14H3zM7 15c0-1.7 1-2.5 2.5-2.5S12 13.3 12 15M9.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M15 9h3M15 13h3',
+    liens: [
+      { titre: 'Tableau de bord', chemin: 'tableau-de-bord', description: 'Cartes créées et cartes à délivrer.' },
+      { titre: 'Délivrer une carte', chemin: 'delivrer', description: 'Créer la carte, le PIN et le PDF à imprimer.' },
+    ],
+  },
+  {
+    titre: 'Paramètres',
+    chemin: 'parametres',
+    icone: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+    adminSeulement: true,
+    liens: [
+      { titre: 'Tableau de bord', chemin: 'tableau-de-bord', description: 'État général de la configuration.' },
+      { titre: 'Années académiques', chemin: 'annees', description: 'Créer une année et choisir l’année active.' },
+      { titre: 'Promotions', chemin: 'promotions', description: 'Créer, renommer ou retirer une promotion.' },
+      { titre: 'Montants des frais', chemin: 'frais', description: 'Fixer les montants par année et par promotion.' },
+      { titre: 'Utilisateurs', chemin: 'utilisateurs', description: 'Gérer les comptes de l’équipe.' },
+      { titre: 'Rôles et permissions', chemin: 'roles', description: 'Choisir ce que chaque rôle peut faire.' },
+      { titre: 'Sécurité et code OTP', chemin: 'securite', description: 'Protéger les opérations sensibles par un code.' },
+    ],
+  },
+];

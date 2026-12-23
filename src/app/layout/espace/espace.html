@@ -1,0 +1,73 @@
+<header class="barre">
+  <button
+    class="icone"
+    type="button"
+    aria-label="Afficher ou masquer le menu"
+    aria-controls="menu"
+    [attr.aria-expanded]="menuVisible()"
+    (click)="menuVisible.set(!menuVisible())"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16" /></svg>
+  </button>
+
+  <a class="marque" routerLink="/">
+    <span class="logo"></span>
+    <span class="nom">GESTION-FRAIS <small>ISIPA</small></span>
+  </a>
+
+  <div class="compte">
+    <button type="button" [attr.aria-expanded]="compteOuvert()" (click)="compteOuvert.set(!compteOuvert())">
+      <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
+      <span class="identite">
+        {{ auth.utilisateur()?.name }}
+        <small>{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</small>
+      </span>
+      <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+
+    @if (compteOuvert()) {
+      <div class="options">
+        <p>{{ auth.utilisateur()?.email }}</p>
+        <button type="button" (click)="auth.deconnexion()">Se déconnecter</button>
+      </div>
+    }
+  </div>
+</header>
+
+<div class="corps" [class.sans-menu]="!menuVisible()">
+  <nav id="menu" aria-label="Menu principal">
+    @for (module of modules(); track module.chemin) {
+      <button
+        class="module"
+        type="button"
+        [attr.aria-expanded]="ouverts().has(module.chemin)"
+        (click)="basculer(module.chemin)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="module.icone" /></svg>
+        {{ module.titre }}
+        <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+
+      @if (ouverts().has(module.chemin)) {
+        <ul>
+          @for (lien of module.liens; track lien.chemin) {
+            <li>
+              <a
+                [routerLink]="['/', module.chemin, lien.chemin]"
+                routerLinkActive="actif"
+                ariaCurrentWhenActive="page"
+                >{{ lien.titre }}</a
+              >
+            </li>
+          }
+        </ul>
+      }
+    }
+  </nav>
+
+  <div class="voile" (click)="fermerTout()"></div>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>
