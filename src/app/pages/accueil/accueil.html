@@ -1,1 +1,5 @@
-<p>accueil works!</p>
+<main>
+  <h1>Bonjour {{ auth.utilisateur()?.name }}</h1>
+  <p>Rôle : {{ auth.estAdmin() ? 'administrateur' : 'agent' }}</p>
+  <button type="button" (click)="auth.deconnexion()">Se déconnecter</button>
+</main>

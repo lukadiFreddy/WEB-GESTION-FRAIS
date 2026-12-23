@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Auth } from '../../core/auth';
 
 @Component({
   imports: [],
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
   styleUrl: './accueil.scss',
   templateUrl: './accueil.html',
 })
-export class Accueil {}
+export class Accueil {
+  protected readonly auth = inject(Auth);
+}

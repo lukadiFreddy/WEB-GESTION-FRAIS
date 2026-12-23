@@ -1,0 +1,44 @@
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+  background: var(--noir);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem;
+  background: var(--blanc);
+  border-radius: 0.5rem;
+}
+
+.logo {
+  align-self: center;
+  width: 5rem;
+  height: 7rem;
+  background: url('/logo-isipa.jpg') center / contain no-repeat;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.aide {
+  margin: 0.25rem 0 1rem;
+  color: var(--gris);
+  text-align: center;
+}
+
+label {
+  margin: 0.75rem 0 0.25rem;
+}
+
+button {
+  margin-top: 1.5rem;
+}
