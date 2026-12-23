@@ -9,3 +9,7 @@ export const authGuard: CanActivateFn = () =>
 /** Page de connexion : inutile si on est déjà connecté. */
 export const inviteGuard: CanActivateFn = () =>
   inject(Auth).utilisateur() ? inject(Router).createUrlTree(['/']) : true;
+
+/** Page réservée à l'administrateur. */
+export const adminGuard: CanActivateFn = () =>
+  inject(Auth).estAdmin() ? true : inject(Router).createUrlTree(['/']);
