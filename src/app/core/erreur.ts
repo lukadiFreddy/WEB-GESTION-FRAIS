@@ -6,9 +6,11 @@ export function messageErreur(e: HttpErrorResponse): string {
     case 0:
       return 'Le serveur ne répond pas. Vérifiez que l’API est démarrée.';
     case 403:
-      return 'Vous n’avez pas le droit de faire cette opération.';
+      return e.error?.message || 'Vous n’avez pas le droit de faire cette opération.';
     case 404:
       return 'Cet élément n’existe plus. Rechargez la page.';
+    case 413:
+      return 'Le fichier est trop lourd.';
     case 422:
       return e.error?.message ?? 'Vérifiez les informations saisies.';
     case 429:
