@@ -1,46 +1,84 @@
-import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EMPTY, catchError } from 'rxjs';
-import { TITRES_FRAIS } from '../../../core/api-etudiants';
+import { EMPTY, catchError, switchMap } from 'rxjs';
+import { TITRES_FRAIS, TypeFrais } from '../../../core/api-etudiants';
 import { ApiTableaux } from '../../../core/api-tableaux';
 import { messageErreur } from '../../../core/erreur';
+import { Anneau, Part } from '../../../partage/graphiques/anneau';
+import { Barres, Serie } from '../../../partage/graphiques/barres';
+import { CarteChiffre } from '../../../partage/graphiques/carte-chiffre';
+import { Courbe } from '../../../partage/graphiques/courbe';
+import { Icone } from '../../../partage/icone/icone';
+import { ChoixPeriode, periode } from '../../../partage/periode/periode';
+
+const COULEURS_FRAIS: Record<TypeFrais, Part['couleur']> = {
+  inscription: 'vert',
+  reinscription: 'violet',
+  tranche1: 'orange',
+  tranche2: 'bleu',
+};
 
 @Component({
-  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink],
+  imports: [
+    Anneau,
+    Barres,
+    CarteChiffre,
+    ChoixPeriode,
+    Courbe,
+    DatePipe,
+    DecimalPipe,
+    Icone,
+    RouterLink,
+  ],
   selector: 'app-bord-paiements',
   styleUrl: './bord-paiements.scss',
   templateUrl: './bord-paiements.html',
 })
 export class BordPaiements {
-  protected readonly titres = TITRES_FRAIS;
-  protected readonly nomsMois = new Intl.DateTimeFormat('fr', { month: 'short', year: 'numeric' });
+  private readonly api = inject(ApiTableaux);
+
   protected readonly erreur = signal('');
+  protected readonly periode = signal(periode('6m'));
+  // Pendant un changement de période, les anciens chiffres restent affichés
   protected readonly tableau = toSignal(
-    inject(ApiTableaux)
-      .paiements()
-      .pipe(
-        catchError((e: HttpErrorResponse) => {
-          this.erreur.set(messageErreur(e));
-          return EMPTY;
-        }),
-      ),
+    toObservable(this.periode).pipe(
+      switchMap((periode) => {
+        this.erreur.set('');
+        return this.api.paiements(periode).pipe(
+          catchError((e: HttpErrorResponse) => {
+            this.erreur.set(messageErreur(e));
+            return EMPTY;
+          }),
+        );
+      }),
+    ),
   );
 
-  /** Le meilleur mois donne la longueur maximale des barres. */
-  protected readonly maximum = computed(() =>
-    Math.max(1, ...(this.tableau()?.mois.map((m) => m.montant) ?? [])),
+  protected readonly series: Serie[] = [
+    { nom: 'Attendu', couleur: 'gris' },
+    { nom: 'Reçu', couleur: 'vert' },
+  ];
+  protected readonly promotions = computed(
+    () =>
+      this.tableau()?.promotions.map((p) => ({ nom: p.code, valeurs: [p.attendu, p.recu] })) ?? [],
   );
-
-  protected readonly moisActuel = computed(() => this.tableau()?.mois.at(-1));
-
-  protected pourcentage(recu: number, attendu: number): number {
-    return attendu > 0 ? (recu / attendu) * 100 : 0;
-  }
-
-  protected nomMois(date: string): string {
-    return this.nomsMois.format(new Date(`${date}T00:00`));
-  }
+  protected readonly frais = computed<Part[]>(
+    () =>
+      this.tableau()?.frais.map((f) => ({
+        nom: TITRES_FRAIS[f.type],
+        valeur: f.recu,
+        couleur: COULEURS_FRAIS[f.type],
+      })) ?? [],
+  );
+  protected readonly taux = computed(() => {
+    const t = this.tableau();
+    return t?.attendu ? Math.round((t.recu / t.attendu) * 100) : 0;
+  });
+  protected readonly moyenne = computed(() => {
+    const p = this.tableau()?.periode;
+    return p?.nombre ? p.recu / p.nombre : 0;
+  });
 }

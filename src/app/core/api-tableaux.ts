@@ -2,9 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Periode } from '../partage/periode/periode';
 import { TypeFrais } from './api-etudiants';
 
-export interface TableauEtudiants {
+/** Une valeur par jour ou par mois, selon la longueur de la période. */
+interface Evolution {
+  periode: Periode & { pas: 'jour' | 'mois' };
+  evolution: { date: string; valeur: number }[];
+}
+
+export interface TableauEtudiants extends Evolution {
   annee: string;
   total: number;
   nouveaux: number;
@@ -12,17 +19,25 @@ export interface TableauEtudiants {
   femmes: number;
   hommes: number;
   en_regle: number;
-  promotions: { code: string; total: number }[];
+  soldes: number;
+  partiels: number;
+  sans_paiement: number;
+  promotions: { code: string; total: number; nouveaux: number }[];
   derniers: { id: number; matricule: string; nom: string; promotion: string; date: string }[];
 }
 
-export interface TableauPaiements {
+export interface TableauPaiements extends Evolution {
   annee: string;
   attendu: number;
   recu: number;
   promotions: { code: string; attendu: number; recu: number }[];
   frais: { type: TypeFrais; attendu: number; recu: number }[];
-  mois: { mois: string; montant: number; nombre: number }[];
+  periode: Evolution['periode'] & {
+    recu: number;
+    nombre: number;
+    annules: number;
+    montant_annule: number;
+  };
   derniers: {
     id: number;
     etudiant_id: number;
@@ -40,13 +55,14 @@ interface LigneCarte {
   promotion: string;
 }
 
-export interface TableauCartes {
+export interface TableauCartes extends Evolution {
   annee: string;
   total: number;
   delivrees: number;
   a_delivrer: number;
   non_autorisees: number;
-  promotions: { code: string; delivrees: number; total: number }[];
+  remplacees: number;
+  promotions: { code: string; delivrees: number; a_delivrer: number; total: number }[];
   attente: LigneCarte[];
   dernieres: (LigneCarte & { date: string })[];
 }
@@ -57,15 +73,15 @@ export class ApiTableaux {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/tableau-de-bord`;
 
-  etudiants(): Observable<TableauEtudiants> {
-    return this.http.get<TableauEtudiants>(`${this.url}/etudiants`);
+  etudiants(periode: Periode): Observable<TableauEtudiants> {
+    return this.http.get<TableauEtudiants>(`${this.url}/etudiants`, { params: { ...periode } });
   }
 
-  paiements(): Observable<TableauPaiements> {
-    return this.http.get<TableauPaiements>(`${this.url}/paiements`);
+  paiements(periode: Periode): Observable<TableauPaiements> {
+    return this.http.get<TableauPaiements>(`${this.url}/paiements`, { params: { ...periode } });
   }
 
-  cartes(): Observable<TableauCartes> {
-    return this.http.get<TableauCartes>(`${this.url}/cartes`);
+  cartes(periode: Periode): Observable<TableauCartes> {
+    return this.http.get<TableauCartes>(`${this.url}/cartes`, { params: { ...periode } });
   }
 }

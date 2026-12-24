@@ -466,6 +466,79 @@ dialog {
   margin-top: 1.25rem;
 }
 
+// Tableaux de bord
+.cartes-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.blocs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+// Filtre par date : il agit sur tout ce qui est en dessous
+.periode-bord {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 1.75rem 0 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+}
+
+.lignes {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+
+    & + li {
+      border-top: 1px solid var(--trait);
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  small {
+    display: block;
+    color: var(--gris);
+    font-size: 0.95rem;
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem 0.2rem;
+  }
+
+  .droite {
+    text-align: right;
+  }
+}
+
 // Tous les chiffres ont la même largeur : les montants s'alignent
 .montant {
   font-weight: 800;
@@ -485,6 +558,17 @@ dialog {
 }
 
 // Sur téléphone, chaque ligne du tableau devient un bloc
+@media (min-width: 80rem) {
+  // Quatre par ligne : huit cartes font deux lignes pleines
+  .cartes-chiffres {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .blocs.large {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 48rem) {
   // En dessous de 16 px, l'iPhone agrandit la page quand on touche un champ
   input,

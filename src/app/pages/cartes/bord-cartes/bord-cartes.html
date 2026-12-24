@@ -3,7 +3,11 @@
     <h1>Tableau de bord</h1>
     <p>Cartes{{ tableau() ? ' de l’année ' + tableau()?.annee : '' }}</p>
   </div>
-  <button class="valider" type="button" routerLink="/cartes/delivrer">Délivrer une carte</button>
+  <div class="actions">
+    <button class="valider" type="button" routerLink="/cartes/delivrer">
+      <app-icone nom="carte" /> Délivrer une carte
+    </button>
+  </div>
 </header>
 
 @if (erreur()) {
@@ -11,25 +15,47 @@
 }
 
 @if (tableau(); as t) {
-  <dl class="chiffres">
-    <div class="carte principal">
-      <dt>À délivrer</dt>
-      <dd>{{ t.a_delivrer }}</dd>
-      <dd class="detail">Ont payé et attendent leur carte</dd>
-    </div>
-    <div class="carte">
-      <dt>Cartes délivrées</dt>
-      <dd>{{ t.delivrees }}</dd>
-      <dd class="detail">
-        Sur {{ t.total }} {{ t.total > 1 ? 'étudiants inscrits' : 'étudiant inscrit' }}
-      </dd>
-    </div>
-    <div class="carte">
-      <dt>Pas encore autorisées</dt>
-      <dd>{{ t.non_autorisees }}</dd>
-      <dd class="detail">Inscription ou réinscription à payer</dd>
-    </div>
-  </dl>
+  <div class="cartes-chiffres">
+    <app-carte-chiffre
+      titre="À délivrer"
+      [valeur]="t.a_delivrer"
+      icone="horloge"
+      couleur="orange"
+      [detail]="'Ont payé et attendent'"
+    />
+    <app-carte-chiffre
+      titre="Délivrées"
+      [valeur]="t.delivrees"
+      icone="carte"
+      couleur="vert"
+      [detail]="'Sur ' + t.total + ' inscrits'"
+    />
+    <app-carte-chiffre
+      titre="Non autorisées"
+      [valeur]="t.non_autorisees"
+      icone="annuler"
+      couleur="violet"
+      [detail]="'Inscription à payer'"
+    />
+    <app-carte-chiffre
+      titre="Remplacées"
+      [valeur]="t.remplacees"
+      icone="actualiser"
+      couleur="bleu"
+      [detail]="'Perdues ou abîmées, au total'"
+    />
+  </div>
+
+  <div class="blocs">
+    <section class="carte">
+      <h2>Cartes par promotion</h2>
+      <app-barres [groupes]="promotions()" [series]="series" empile />
+    </section>
+    <section class="carte">
+      <h2>Situation des cartes</h2>
+      <app-anneau [parts]="situation()" unite="étudiants" />
+    </section>
+  </div>
 
   <div class="blocs">
     <section class="carte">
@@ -46,7 +72,7 @@
               routerLink="/cartes/delivrer"
               [queryParams]="{ etudiant: etudiant.id }"
             >
-              Délivrer
+              <app-icone nom="carte" /> Délivrer
             </button>
           </li>
         } @empty {
@@ -57,51 +83,42 @@
         <p>Et {{ t.a_delivrer - t.attente.length }} de plus.</p>
       }
     </section>
-
-    <div class="pile">
-      <section class="carte">
-        <h2>Par promotion</h2>
-        <ul>
-          @for (promotion of t.promotions; track promotion.code) {
-            <li class="promotion">
-              <span class="ligne">
-                <strong>{{ promotion.code }}</strong>
-                <span>{{ promotion.delivrees }} sur {{ promotion.total }}</span>
-              </span>
-              <span class="piste">
-                <span
-                  class="barre"
-                  [style.width.%]="(promotion.delivrees / promotion.total) * 100"
-                ></span>
-              </span>
-            </li>
-          } @empty {
-            <li>Aucun étudiant inscrit cette année.</li>
-          }
-        </ul>
-      </section>
-
-      <section class="carte">
-        <h2>Dernières cartes créées</h2>
-        <ul class="lignes">
-          @for (carte of t.dernieres; track carte.id) {
-            <li>
-              <a routerLink="/cartes/delivrer" [queryParams]="{ etudiant: carte.id }">
-                <strong>{{ carte.nom }}</strong>
-                <small>{{ carte.matricule }}</small>
-              </a>
-              <span class="droite">
-                {{ carte.promotion }}
-                <small>{{ carte.date | date: 'dd/MM/yyyy' }}</small>
-              </span>
-            </li>
-          } @empty {
-            <li>Aucune carte créée.</li>
-          }
-        </ul>
-      </section>
-    </div>
+    <section class="carte">
+      <h2>Dernières cartes créées</h2>
+      <ul class="lignes">
+        @for (carte of t.dernieres; track carte.id) {
+          <li>
+            <a routerLink="/cartes/delivrer" [queryParams]="{ etudiant: carte.id }">
+              <strong>{{ carte.nom }}</strong>
+              <small>{{ carte.matricule }}</small>
+            </a>
+            <span class="droite">
+              {{ carte.promotion }}
+              <small>{{ carte.date | date: 'dd/MM/yyyy' }}</small>
+            </span>
+          </li>
+        } @empty {
+          <li>Aucune carte créée.</li>
+        }
+      </ul>
+    </section>
   </div>
+
+  <section class="periode-bord">
+    <h2>Sur la période</h2>
+    <app-periode [(valeur)]="periode" />
+  </section>
+
+  <section class="carte">
+    <h2>Cartes créées</h2>
+    <p>{{ creees() }} {{ creees() > 1 ? 'cartes' : 'carte' }}, remplacements compris</p>
+    <app-courbe
+      titre="Cartes créées"
+      couleur="bleu"
+      [points]="t.evolution"
+      [parMois]="t.periode.pas === 'mois'"
+    />
+  </section>
 } @else if (!erreur()) {
   <p>Chargement…</p>
 }
