@@ -51,6 +51,7 @@ label {
 
 input,
 select,
+textarea,
 button {
   min-height: 2.75rem;
   padding: 0.475rem 1rem;
@@ -63,12 +64,14 @@ button {
 
 // Champ sélectionné : un léger effet gris
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   outline: 3px solid rgb(17 24 39 / 8%);
 }
 
 input.ng-invalid.ng-touched,
-select.ng-invalid.ng-touched {
+select.ng-invalid.ng-touched,
+textarea.ng-invalid.ng-touched {
   border-color: var(--rouge);
 }
 

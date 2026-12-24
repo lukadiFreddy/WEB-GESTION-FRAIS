@@ -1,0 +1,41 @@
+.boites {
+  display: flex;
+  gap: 0.4rem;
+
+  [aria-pressed='true'] {
+    background: #d4d4d4;
+    font-weight: 700;
+  }
+}
+
+.non-lu {
+  background: #f9fafb;
+
+  .objet {
+    font-weight: 800;
+  }
+}
+
+.objet {
+  overflow-wrap: anywhere;
+}
+
+.alerte {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.contenu {
+  margin: 1.25rem 0 0;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  border-radius: var(--rayon);
+  background: var(--survol);
+  white-space: pre-line;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}

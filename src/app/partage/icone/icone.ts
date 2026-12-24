@@ -10,6 +10,7 @@ const DESSINS = {
   carte: 'M3 5h18v14H3zM7 10h4M7 14h4M15 10h2M15 14h2',
   chevron: 'M6 9l6 6 6-6',
   deconnexion: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  cloche: 'M18 9a6 6 0 1 0-12 0c0 6-2 7-2 8h16c0-1-2-2-2-8M10 20.5h4',
   courbe: 'M4 4v16h16M7 15l4-5 3 3 5-7',
   diplome: 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5',
   dollar:
@@ -22,6 +23,7 @@ const DESSINS = {
   fiche: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
   horloge: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5.5l3.5 2',
   historique: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4.5l3 2',
+  message: 'M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12.5h5',
   modifier: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   photo: 'M4 7h4l1.5-2h5L16 7h4v12H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7',
   precedent: 'M15 6l-6 6 6 6',

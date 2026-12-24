@@ -1,0 +1,238 @@
+<header class="entete-page">
+  <div>
+    <h1>Alertes et messages</h1>
+    <p>Les alertes de l’application et les messages de l’équipe.</p>
+  </div>
+  <div class="actions">
+    <button type="button" [disabled]="!api.nonLus()" (click)="toutLire()">
+      <app-icone nom="enregistrer" /> Tout marquer comme lu
+    </button>
+    <button class="valider" type="button" (click)="ecrire()">
+      <app-icone nom="ajouter" /> Nouveau message
+    </button>
+  </div>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+<section class="carte liste">
+  <header>
+    <div>
+      <div class="boites" role="group" aria-label="Boîte">
+        <button
+          class="simple"
+          type="button"
+          [attr.aria-pressed]="boite() === 'recus'"
+          (click)="changerBoite('recus')"
+        >
+          Reçus
+        </button>
+        <button
+          class="simple"
+          type="button"
+          [attr.aria-pressed]="boite() === 'envoyes'"
+          (click)="changerBoite('envoyes')"
+        >
+          Envoyés
+        </button>
+      </div>
+      <p role="status">
+        @if (page(); as p) {
+          {{ p.total }} {{ p.total > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher un message"
+          placeholder="Nom, objet, texte"
+        />
+      </div>
+      @if (boite() === 'recus') {
+        <select formControlName="type" aria-label="Type">
+          <option value="">Tous les types</option>
+          <option value="non_lu">Non lus</option>
+          <option value="alerte">Alertes</option>
+          <option value="message">Messages</option>
+        </select>
+      }
+      <div class="periode">
+        <label>Du <input type="date" formControlName="du" /></label>
+        <label>Au <input type="date" formControlName="au" /></label>
+      </div>
+      @if (filtree()) {
+        <button class="annuler" type="button" (click)="effacer()">
+          <app-icone nom="annuler" />
+          Effacer
+        </button>
+      }
+    </form>
+  </header>
+
+  @if (page(); as p) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>{{ boite() === 'recus' ? 'De' : 'À' }}</th>
+          <th>{{ boite() === 'recus' ? 'Type' : 'Lu par' }}</th>
+          <th>Objet</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (message of p.data; track message.id) {
+          <tr [class.non-lu]="message.lu === false">
+            <td data-titre="Date">
+              {{ message.created_at | date: 'dd/MM/yyyy' }}
+              <small>{{ message.created_at | date: 'HH:mm' }}</small>
+            </td>
+            @if (message.total === undefined) {
+              <td data-titre="De">{{ message.auteur }}</td>
+              <td data-titre="Type">
+                <span class="etat" [class.alerte]="message.alerte">
+                  {{ message.alerte ? 'Alerte' : 'Message' }}
+                </span>
+              </td>
+            } @else {
+              <td data-titre="À">{{ message.destinataires }}</td>
+              <td data-titre="Lu par">
+                <span class="etat" [class.inactif]="!message.lus">
+                  {{ message.lus }} sur {{ message.total }}
+                </span>
+              </td>
+            }
+            <td class="objet">
+              {{ message.titre }}
+              @if (message.important) {
+                <span class="etat refus">Important</span>
+              }
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="voir(message)"><app-icone nom="voir" /> Voir</button>
+                @if (message.total === undefined) {
+                  <button class="rouge" type="button" (click)="demanderSuppression(message)">
+                    <app-icone nom="supprimer" /> Supprimer
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="sans-donnees" colspan="5">Aucun message trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (p.last_page > 1) {
+      <nav class="pages" aria-label="Pages">
+        <button
+          type="button"
+          [disabled]="p.current_page === 1"
+          (click)="allerA(p.current_page - 1)"
+        >
+          <app-icone nom="precedent" />
+          Précédent
+        </button>
+        <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+        <button
+          type="button"
+          [disabled]="p.current_page === p.last_page"
+          (click)="allerA(p.current_page + 1)"
+        >
+          Suivant
+          <app-icone nom="suivant" />
+        </button>
+      </nav>
+    }
+  }
+</section>
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  @if (mode() === 'ecrire') {
+    <form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+      <h2 id="titre-fenetre">Nouveau message</h2>
+      <label for="vers">Destinataire</label>
+      <select id="vers" formControlName="vers">
+        <option value="" disabled>Choisir</option>
+        @if (destinataires().roles.length) {
+          <option value="tous">Toute l’équipe</option>
+          <optgroup label="Rôles">
+            @for (role of destinataires().roles; track role.id) {
+              <option [value]="'role-' + role.id">{{ role.nom }}</option>
+            }
+          </optgroup>
+        }
+        <optgroup label="Personnes">
+          @for (utilisateur of destinataires().utilisateurs; track utilisateur.id) {
+            <option [value]="'utilisateur-' + utilisateur.id">{{ utilisateur.name }}</option>
+          }
+        </optgroup>
+      </select>
+      <label for="titre">Objet</label>
+      <input id="titre" formControlName="titre" maxlength="120" autocomplete="off" />
+      <label for="contenu">Message</label>
+      <textarea id="contenu" formControlName="contenu" rows="5" maxlength="2000"></textarea>
+      <label class="case">
+        <input type="checkbox" formControlName="important" />
+        Marquer comme important
+      </label>
+      @if (erreur()) {
+        <p class="erreur" role="alert">{{ erreur() }}</p>
+      }
+      <div class="actions">
+        <button type="button" (click)="fermer()"><app-icone nom="annuler" /> Annuler</button>
+        <button class="valider" type="submit" [disabled]="enCours()">
+          <app-icone nom="enregistrer" /> Envoyer
+        </button>
+      </div>
+    </form>
+  } @else if (choisi(); as c) {
+    @if (mode() === 'supprimer') {
+      <h2 id="titre-fenetre">Supprimer ce message ?</h2>
+      <p>« {{ c.titre }} » disparaîtra de votre boîte. Les autres personnes le gardent.</p>
+      @if (erreur()) {
+        <p class="erreur" role="alert">{{ erreur() }}</p>
+      }
+      <div class="actions">
+        <button type="button" (click)="fermer()"><app-icone nom="annuler" /> Annuler</button>
+        <button class="danger" type="button" [disabled]="enCours()" (click)="supprimer()">
+          <app-icone nom="supprimer" /> Supprimer
+        </button>
+      </div>
+    } @else {
+      <h2 id="titre-fenetre">{{ c.titre }}</h2>
+      <p class="note">
+        De {{ c.auteur }} à {{ c.destinataires }}, le
+        {{ c.created_at | date: "dd/MM/yyyy 'à' HH:mm" }}
+      </p>
+      <p class="contenu">{{ c.contenu }}</p>
+      <div class="actions">
+        <button type="button" (click)="fermer()"><app-icone nom="annuler" /> Fermer</button>
+        @if (c.lien; as lien) {
+          <button type="button" (click)="suivreLien(lien)">
+            <app-icone nom="voir" /> Ouvrir la page
+          </button>
+        }
+        @if (c.total === undefined && c.auteur_id) {
+          <button class="valider" type="button" (click)="repondre(c)">
+            <app-icone nom="message" /> Répondre
+          </button>
+        }
+      </div>
+    }
+  }
+</dialog>

@@ -91,6 +91,10 @@ export const routes: Routes = [
           import('./pages/historique/operations/operations').then((m) => m.Operations),
       },
       {
+        path: 'messages', // ouverte à tous les rôles, par la cloche
+        loadComponent: () => import('./pages/messages/messages').then((m) => m.Messages),
+      },
+      {
         path: 'profil',
         loadComponent: () => import('./pages/profil/profil').then((m) => m.Profil),
       },

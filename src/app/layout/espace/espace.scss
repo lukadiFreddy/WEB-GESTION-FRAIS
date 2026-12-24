@@ -366,3 +366,14 @@ main {
     display: none;
   }
 }
+
+@media (max-width: 26rem) {
+  .barre {
+    gap: 0.5rem;
+    padding: 0 0.6rem;
+  }
+
+  .logo {
+    display: none;
+  }
+}

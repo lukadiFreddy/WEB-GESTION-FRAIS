@@ -4,13 +4,14 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { MENU } from '../../core/menu';
+import { Cloche } from '../cloche/cloche';
 import { Icone } from '../../partage/icone/icone';
 
 const PETIT_ECRAN = '(max-width: 60rem)';
 
 /** Cadre de l'application : barre du haut, menu à gauche, page au centre. */
 @Component({
-  imports: [Icone, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Cloche, Icone, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-espace',
   styleUrl: './espace.scss',
   templateUrl: './espace.html',

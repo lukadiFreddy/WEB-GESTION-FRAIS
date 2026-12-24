@@ -13,6 +13,7 @@ export type Permission =
   | 'paiements.annuler'
   | 'cartes.voir'
   | 'cartes.delivrer'
+  | 'messages.diffuser'
   | 'historique.voir'
   | 'parametres.gerer'
   | 'utilisateurs.gerer';

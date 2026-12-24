@@ -15,6 +15,7 @@ const MODULES: Record<string, string> = {
   cartes: 'Cartes',
   parametres: 'Paramètres',
   comptes: 'Comptes et rôles',
+  messages: 'Messages',
   connexions: 'Connexions',
 };
 

@@ -1,0 +1,44 @@
+<button
+  class="simple"
+  type="button"
+  popovertarget="derniers-messages"
+  title="Alertes et messages"
+  [attr.aria-label]="'Alertes et messages, ' + api.nonLus() + ' non lus'"
+>
+  <app-icone nom="cloche" />
+  @if (api.nonLus()) {
+    <span class="nombre">{{ api.nonLus() > 99 ? '99+' : api.nonLus() }}</span>
+  }
+</button>
+
+<!-- popover : se ferme tout seul avec Échap ou un clic à côté -->
+<div #volet id="derniers-messages" popover>
+  <h2>Alertes et messages</h2>
+  <ul>
+    @for (message of api.derniers(); track message.id) {
+      <li>
+        <a
+          routerLink="/messages"
+          [queryParams]="{ ouvrir: message.id }"
+          [class.lu]="message.lu"
+          (click)="volet.hidePopover()"
+        >
+          <span class="ligne">
+            <strong>{{ message.titre }}</strong>
+            @if (message.important) {
+              <span class="etat refus">Important</span>
+            }
+          </span>
+          <small>
+            {{ message.auteur }}, {{ message.created_at | date: "dd/MM/yyyy 'à' HH:mm" }}
+          </small>
+        </a>
+      </li>
+    } @empty {
+      <li class="sans-donnees">Aucun message trouvé.</li>
+    }
+  </ul>
+  <a class="tout" routerLink="/messages" (click)="volet.hidePopover()">
+    Voir tous les messages <app-icone nom="suivant" />
+  </a>
+</div>
