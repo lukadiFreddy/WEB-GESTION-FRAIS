@@ -1,4 +1,4 @@
-// Adresse de l'API en ligne : à changer au moment de l'hébergement
+// En ligne, le site transmet lui-même /api à Laravel (voir Caddyfile) : une seule adresse pour tout
 export const environment = {
-  apiUrl: 'http://127.0.0.1:8000/api',
+  apiUrl: '/api',
 };

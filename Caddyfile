@@ -1,0 +1,27 @@
+# PORT : donné par l'hébergeur. API_HOST : adresse de Laravel, par exemple api.railway.internal:8000
+:{$PORT:8080} {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag noindex
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy {$API_HOST} {
+			header_up X-Forwarded-For {header.X-Real-IP}
+		}
+	}
+
+	handle {
+		root * /srv
+		encode gzip
+		# Les fichiers ont un nom unique à chaque version ; index.html est toujours relu
+		@fichiers path *.js *.css *.woff2
+		header @fichiers Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
