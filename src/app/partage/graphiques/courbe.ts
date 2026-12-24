@@ -145,7 +145,7 @@ export interface PointCourbe {
       position: absolute;
       z-index: 1;
       margin: 0 0 0.75rem 0.75rem;
-      padding: 0.6rem 0.8rem 0.45rem;
+      padding: 0.5rem 0.8rem;
       border: 1px solid var(--trait);
       border-radius: var(--rayon);
       background: var(--blanc);

@@ -1,20 +1,3 @@
-// Sur ordinateur, la colonne prend juste la place des boutons, sur une seule ligne :
-// son titre reste au-dessus d'eux
-@media (min-width: 72rem) {
-  .colonne-actions {
-    width: 1%;
-  }
-
-  td .actions {
-    flex-wrap: nowrap;
-  }
-}
-
-// Même largeur pour « Désactiver » et « Activer » : les boutons restent alignés
-td .actions button:nth-child(2) {
-  min-width: 9.5rem;
-}
-
 .code {
   text-transform: uppercase;
 
@@ -39,9 +22,4 @@ legend {
 
 fieldset label {
   margin-top: 0.5rem;
-}
-
-.note {
-  margin: 1rem 0 0;
-  color: var(--gris);
 }

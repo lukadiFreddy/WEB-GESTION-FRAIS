@@ -211,7 +211,7 @@ export interface Groupe {
       left: 50%;
       display: grid;
       gap: 0.2rem;
-      padding: 0.6rem 0.8rem 0.45rem;
+      padding: 0.5rem 0.8rem;
       border: 1px solid var(--trait);
       border-radius: var(--rayon);
       background: var(--blanc);

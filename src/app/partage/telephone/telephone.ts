@@ -30,7 +30,7 @@ export const TELEPHONE_VALIDE = /^\+243\d{9}$/;
     .prefixe {
       display: grid;
       place-items: center;
-      padding: 0.15rem 0.9rem 0;
+      padding: 0 0.9rem;
       border: 1px solid var(--bordure);
       border-right: 0;
       border-radius: var(--rayon) 0 0 var(--rayon);

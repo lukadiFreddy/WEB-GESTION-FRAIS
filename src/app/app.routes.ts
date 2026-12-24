@@ -92,6 +92,17 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/parametres/promotions/promotions').then((m) => m.Promotions),
       },
+      {
+        path: 'parametres/annees',
+        canActivate: [adminGuard, otpGuard],
+        loadComponent: () => import('./pages/parametres/annees/annees').then((m) => m.Annees),
+      },
+      {
+        path: 'parametres/frais',
+        canActivate: [adminGuard, otpGuard],
+        loadComponent: () =>
+          import('./pages/parametres/montants/montants').then((m) => m.MontantsFrais),
+      },
       // Toujours en dernier
       ...pagesAVenir,
     ],

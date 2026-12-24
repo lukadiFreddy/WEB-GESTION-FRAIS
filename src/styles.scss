@@ -1,11 +1,7 @@
-@import '@fontsource-variable/league-spartan/index.css';
-@import '@fontsource-variable/inter/index.css';
 @import '@fontsource-variable/manrope/index.css';
-@import '@fontsource-variable/plus-jakarta-sans/index.css';
 
 :root {
-  // Police de tout le site. Changer seulement le nom entre guillemets :
-  // 'League Spartan Variable', 'Inter Variable', 'Manrope Variable', 'Plus Jakarta Sans Variable'
+  // Police de tout le site
   --police: 'Manrope Variable';
   --blanc: #fff;
   --noir: #111827;
@@ -57,7 +53,7 @@ input,
 select,
 button {
   min-height: 2.75rem;
-  padding: 0.55rem 1rem 0.4rem; // cette police est placée un peu haut : on la recentre
+  padding: 0.475rem 1rem;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   background: var(--blanc);
@@ -304,7 +300,7 @@ button {
 
   button {
     min-height: 2.5rem;
-    padding: 0.35rem 0.9rem 0.2rem;
+    padding: 0.275rem 0.9rem;
   }
 }
 
@@ -318,7 +314,7 @@ button {
 // Statut en pastille : vert, gris ou rouge
 .etat {
   display: inline-block;
-  padding: 0.25rem 0.75rem 0.1rem;
+  padding: 0.175rem 0.75rem;
   border: 1px solid #86efac;
   border-radius: 1rem;
   background: var(--vert-clair);
@@ -472,6 +468,36 @@ dialog {
   margin-top: 1.25rem;
 }
 
+// Tableaux des Paramètres
+// Sur ordinateur, la colonne prend juste la place des boutons, sur une seule ligne :
+// son titre reste au-dessus d'eux
+@media (min-width: 72rem) {
+  .colonne-actions {
+    width: 1%;
+  }
+
+  td .actions {
+    flex-wrap: nowrap;
+  }
+}
+
+// Même largeur pour « Désactiver » et « Activer » : les boutons restent alignés
+td .actions button:nth-child(2) {
+  min-width: 9.5rem;
+}
+
+// Champs côte à côte et petite explication, dans une fenêtre
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0 1rem;
+}
+
+.note {
+  margin: 1rem 0 0;
+  color: var(--gris);
+}
+
 // Tableaux de bord
 .cartes-chiffres {
   display: grid;
@@ -537,7 +563,7 @@ dialog {
 
   button {
     min-height: 2.5rem;
-    padding: 0.35rem 0.9rem 0.2rem;
+    padding: 0.275rem 0.9rem;
   }
 
   .droite {
@@ -572,6 +598,14 @@ dialog {
 
   .blocs.large {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+}
+
+// Écran moyen : des colonnes plus serrées, pour que tout le tableau reste visible
+@media (min-width: 48.01rem) and (max-width: 72rem) {
+  .tableau th,
+  .tableau td {
+    padding-inline: 0.75rem;
   }
 }
 

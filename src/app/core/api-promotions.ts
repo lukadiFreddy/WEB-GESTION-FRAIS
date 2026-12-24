@@ -19,6 +19,14 @@ export interface Montants {
   tranche2: number;
 }
 
+/** Les 4 montants à fixer, dans l'ordre où ils s'affichent. */
+export const POSTES: { cle: keyof Montants; titre: string }[] = [
+  { cle: 'inscription', titre: 'Inscription (nouveau)' },
+  { cle: 'reinscription', titre: 'Réinscription (ancien)' },
+  { cle: 'tranche1', titre: '1re tranche' },
+  { cle: 'tranche2', titre: '2e tranche' },
+];
+
 @Service()
 export class ApiPromotions {
   private readonly http = inject(HttpClient);

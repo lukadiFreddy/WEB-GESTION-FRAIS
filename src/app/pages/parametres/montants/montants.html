@@ -1,0 +1,140 @@
+<header class="entete-page">
+  <div>
+    <h1>Montants des frais</h1>
+    <p>Fixer les montants par année et par promotion, en dollars.</p>
+  </div>
+  <button type="button" routerLink="/parametres/annees">
+    <app-icone nom="horloge" /> Années académiques
+  </button>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Montants {{ annee()?.libelle }}</h2>
+      <p role="status">
+        @if (lignes(); as liste) {
+          {{ liste.length }} {{ liste.length > 1 ? 'promotions' : 'promotion' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+    <div class="filtres">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          aria-label="Rechercher une promotion"
+          placeholder="Code ou nom"
+          [formControl]="recherche"
+        />
+      </div>
+      <select #choix aria-label="Année académique" (change)="choisirAnnee(+choix.value)">
+        @for (a of annees(); track a.id) {
+          <option [value]="a.id" [selected]="a.id === annee()?.id">
+            {{ a.libelle }}{{ a.active ? ' (active)' : '' }}
+          </option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (lignes(); as liste) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Promotion</th>
+          <th>Inscription</th>
+          <th>Réinscription</th>
+          <th>1re tranche</th>
+          <th>2e tranche</th>
+          <th>Total</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ligne of liste; track ligne.promotion.id) {
+          <tr>
+            <td>
+              <strong>{{ ligne.promotion.code }}</strong>
+              <small>{{ ligne.promotion.nom }}</small>
+            </td>
+            @if (ligne.montants; as m) {
+              <td data-titre="Inscription">{{ m.inscription | number: '1.0-2' }} $</td>
+              <td data-titre="Réinscription">{{ m.reinscription | number: '1.0-2' }} $</td>
+              <td data-titre="1re tranche">{{ m.tranche1 | number: '1.0-2' }} $</td>
+              <td data-titre="2e tranche">{{ m.tranche2 | number: '1.0-2' }} $</td>
+              <td data-titre="Total">
+                <strong class="montant">{{ total(m, 'inscription') | number: '1.0-2' }} $</strong>
+                <small>Ancien : {{ total(m, 'reinscription') | number: '1.0-2' }} $</small>
+              </td>
+            } @else {
+              <td colspan="5"><span class="etat refus">À fixer</span></td>
+            }
+            <td>
+              <div class="actions">
+                <button type="button" (click)="ouvrir(ligne)">
+                  <app-icone nom="modifier" /> Modifier
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">Aucune promotion trouvée.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+    <h2 id="titre-fenetre">Montants de {{ choisie()?.code }}, {{ annee()?.libelle }}</h2>
+
+    <div class="deux-colonnes">
+      @for (poste of postes; track poste.cle) {
+        <div>
+          <label [for]="poste.cle">{{ poste.titre }}</label>
+          <input
+            appChiffres
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            [id]="poste.cle"
+            [formControlName]="poste.cle"
+          />
+        </div>
+      }
+    </div>
+
+    @if (choisie()?.inscriptions_count; as inscrits) {
+      <p class="note">
+        Le solde
+        {{ inscrits > 1 ? 'des ' + inscrits + ' étudiants inscrits' : 'de l’étudiant inscrit' }}
+        sera recalculé.
+      </p>
+    }
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <div class="actions">
+      <button class="annuler" type="button" (click)="fermer()">
+        <app-icone nom="annuler" /> Annuler
+      </button>
+      <button class="valider" type="submit" [disabled]="enCours()">
+        <app-icone nom="enregistrer" /> Enregistrer
+      </button>
+    </div>
+  </form>
+</dialog>

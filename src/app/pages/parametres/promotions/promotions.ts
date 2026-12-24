@@ -3,7 +3,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { ApiPromotions, Montants, Promotion } from '../../../core/api-promotions';
+import { ApiPromotions, Montants, POSTES, Promotion } from '../../../core/api-promotions';
 import { messageErreur } from '../../../core/erreur';
 import { Chiffres } from '../../../partage/chiffres/chiffres';
 import { Icone } from '../../../partage/icone/icone';
@@ -43,12 +43,7 @@ export class Promotions {
   protected readonly erreurPage = signal('');
   protected readonly erreur = signal('');
 
-  protected readonly postes: { cle: keyof Montants; titre: string }[] = [
-    { cle: 'inscription', titre: 'Inscription (nouveau)' },
-    { cle: 'reinscription', titre: 'Réinscription (ancien)' },
-    { cle: 'tranche1', titre: '1re tranche' },
-    { cle: 'tranche2', titre: '2e tranche' },
-  ];
+  protected readonly postes = POSTES;
   protected readonly formulaire = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(/^\s*[a-z0-9]{1,10}\s*$/i)]],
     nom: ['', Validators.maxLength(100)],
