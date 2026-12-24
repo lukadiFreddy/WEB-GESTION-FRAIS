@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -17,9 +17,19 @@ import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, catchError } from 'rxjs';
 import { ApiEtudiants, Fiche, Statut, TITRES_FRAIS } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
+import { Icone } from '../../../partage/icone/icone';
+import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephone';
 
 @Component({
-  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    Icone,
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    RouterLink,
+    Telephone,
+  ],
   selector: 'app-fiche-etudiant',
   styleUrl: './fiche-etudiant.scss',
   templateUrl: './fiche-etudiant.html',
@@ -45,7 +55,7 @@ export class FicheEtudiant {
     postnom: '',
     prenom: '',
     sexe: ['F' as 'M' | 'F', Validators.required],
-    telephone: ['', Validators.pattern(/^[0-9+ ]*$/)],
+    telephone: ['', Validators.pattern(TELEPHONE_VALIDE)],
   });
   protected readonly inscription = this.fb.group({
     annee_academique_id: ['', Validators.required],
@@ -115,7 +125,7 @@ export class FicheEtudiant {
         nom: v.nom.trim(),
         postnom: v.postnom.trim() || null,
         prenom: v.prenom.trim() || null,
-        telephone: v.telephone.trim() || null,
+        telephone: v.telephone || null,
         sexe: v.sexe,
       }),
       'Les informations sont enregistrées.',
@@ -146,7 +156,7 @@ export class FicheEtudiant {
   private refuse(formulaire: { invalid: boolean; markAllAsTouched(): void }): boolean {
     if (formulaire.invalid) {
       formulaire.markAllAsTouched();
-      this.erreur.set('Vérifiez les champs en rouge.');
+      this.erreur.set('Vérifiez les champs en rouge. Le téléphone a 9 chiffres après +243.');
     }
     return formulaire.invalid;
   }

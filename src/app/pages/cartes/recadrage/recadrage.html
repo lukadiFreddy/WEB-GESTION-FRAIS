@@ -35,6 +35,10 @@
 />
 
 <div class="actions">
-  <button type="button" (click)="annule.emit()">Annuler</button>
-  <button class="valider" type="button" (click)="valider()">Utiliser cette photo</button>
+  <button class="annuler" type="button" (click)="annule.emit()">
+    <app-icone nom="annuler" /> Annuler
+  </button>
+  <button class="valider" type="button" (click)="valider()">
+    <app-icone nom="enregistrer" /> Utiliser cette photo
+  </button>
 </div>

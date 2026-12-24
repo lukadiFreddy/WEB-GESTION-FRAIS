@@ -1,11 +1,17 @@
 <header class="entete-page">
-  <h1>Nouveau paiement</h1>
-  <p>Ajoutez la photo du bordereau : le formulaire se remplit tout seul.</p>
+  <div>
+    <h1>Nouveau paiement</h1>
+    <p>Ajoutez la photo du bordereau : le formulaire se remplit tout seul.</p>
+  </div>
+  <button type="button" routerLink="/paiements/historique">
+    <app-icone nom="historique" />
+    Historique
+  </button>
 </header>
 
 @if (resultat(); as r) {
   <section class="carte termine">
-    <h2>Paiement de {{ r.montant }} $ enregistré</h2>
+    <h2>Paiement de {{ r.montant | number: '1.0-2' }} $ enregistré</h2>
     <p>{{ choisi()?.nom }}, {{ choisi()?.matricule }}</p>
     <dl>
       @for (annee of r.solde.annees; track annee.annee) {
@@ -24,8 +30,12 @@
       }
     </dl>
     <div class="actions">
-      <button type="button" [routerLink]="['/etudiants/liste', choisi()?.id]">Voir la fiche</button>
-      <button class="valider" type="button" (click)="recommencer()">Paiement suivant</button>
+      <button type="button" [routerLink]="['/etudiants/liste', choisi()?.id]">
+        <app-icone nom="fiche" /> Voir la fiche
+      </button>
+      <button class="valider" type="button" (click)="recommencer()">
+        <app-icone nom="ajouter" /> Paiement suivant
+      </button>
     </div>
   </section>
 } @else {
@@ -113,6 +123,7 @@
             <label for="montant">Montant en dollars</label>
             <input
               id="montant"
+              appChiffres
               type="number"
               formControlName="montant"
               min="0"
@@ -143,6 +154,7 @@
         }
         <div class="actions">
           <button class="valider" type="submit" [disabled]="enCours() || enLecture()">
+            <app-icone nom="enregistrer" />
             {{ enCours() ? 'Enregistrement…' : 'Enregistrer le paiement' }}
           </button>
         </div>

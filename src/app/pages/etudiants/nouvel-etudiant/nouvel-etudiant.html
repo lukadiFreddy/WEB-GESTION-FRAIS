@@ -35,14 +35,7 @@
       </div>
       <div>
         <label for="telephone">Téléphone</label>
-        <input
-          id="telephone"
-          type="tel"
-          formControlName="telephone"
-          maxlength="20"
-          autocomplete="off"
-          placeholder="+243 …"
-        />
+        <app-telephone champId="telephone" formControlName="telephone" />
       </div>
     </div>
   </section>
@@ -90,6 +83,7 @@
 
   <div class="actions">
     <button class="valider" type="submit" [disabled]="enCours()">
+      <app-icone nom="enregistrer" />
       {{ enCours() ? 'Enregistrement…' : 'Inscrire l’étudiant' }}
     </button>
   </div>

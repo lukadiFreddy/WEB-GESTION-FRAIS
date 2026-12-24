@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -8,6 +9,8 @@ import { ApiEtudiants, Fiche } from '../../../core/api-etudiants';
 import { ApiPaiements, Lecture } from '../../../core/api-paiements';
 import { messageErreur } from '../../../core/erreur';
 import { preparerPhoto } from '../../../core/photo';
+import { Chiffres } from '../../../partage/chiffres/chiffres';
+import { Icone } from '../../../partage/icone/icone';
 
 interface Choix {
   id: number;
@@ -16,7 +19,7 @@ interface Choix {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [Chiffres, DecimalPipe, Icone, ReactiveFormsModule, RouterLink],
   selector: 'app-nouveau-paiement',
   styleUrl: './nouveau-paiement.scss',
   templateUrl: './nouveau-paiement.html',

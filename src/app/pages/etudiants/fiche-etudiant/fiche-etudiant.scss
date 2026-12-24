@@ -13,7 +13,7 @@
 // Le reste à payer ressort en noir, en vert quand tout est payé
 .reste {
   padding: 0.6rem 1.25rem 0.4rem;
-  border-radius: 0.75rem;
+  border-radius: var(--rayon);
   background: var(--noir);
   color: var(--blanc);
 
@@ -87,16 +87,7 @@ progress {
   font-weight: 800;
 }
 
-.montant {
-  font-weight: 700;
-}
-
 .annule .montant {
   color: var(--gris);
   text-decoration: line-through;
-}
-
-.refus {
-  color: var(--rouge);
-  font-weight: 600;
 }

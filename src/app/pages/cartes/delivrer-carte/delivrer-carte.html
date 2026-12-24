@@ -55,16 +55,21 @@
               routerLink="/paiements/nouveau"
               [queryParams]="{ etudiant: f.etudiant.id }"
             >
+              <app-icone nom="ajouter" />
               Nouveau paiement
             </button>
           </div>
         } @else if (f.carte) {
           <div class="actions">
             <button class="rouge" type="button" (click)="ouvrir('remplacer')">
+              <app-icone nom="actualiser" />
               Remplacer la carte
             </button>
-            <button type="button" [disabled]="enCours()" (click)="nouveauPin()">Nouveau PIN</button>
+            <button type="button" [disabled]="enCours()" (click)="nouveauPin()">
+              <app-icone nom="cle" /> Nouveau PIN
+            </button>
             <button class="valider" type="button" [disabled]="enCours()" (click)="ouvrirPdf()">
+              <app-icone nom="fiche" />
               Ouvrir le PDF
             </button>
           </div>
@@ -79,6 +84,7 @@
               [disabled]="enCours() || !photo()"
               (click)="creer()"
             >
+              <app-icone nom="carte" />
               Créer la carte
             </button>
           </div>
@@ -87,6 +93,7 @@
         <p class="note">Cet étudiant n’est pas inscrit pour l’année {{ anneeActive() }}.</p>
         <div class="actions">
           <button type="button" [routerLink]="['/etudiants/liste', f.etudiant.id]">
+            <app-icone nom="fiche" />
             Ouvrir sa fiche
           </button>
         </div>
@@ -131,7 +138,10 @@
         } @else {
           <span class="vide">Aucune photo</span>
         }
-        <span class="bouton">{{ photo() ? 'Changer la photo' : 'Ajouter la photo' }}</span>
+        <span class="bouton">
+          <app-icone nom="photo" />
+          {{ photo() ? 'Changer la photo' : 'Ajouter la photo' }}</span
+        >
       </label>
     </section>
   }
@@ -153,7 +163,9 @@
         s’il l’oublie, il faudra créer un nouveau PIN.
       </p>
       <div class="actions">
-        <button class="valider" type="button" (click)="fermer()">C’est noté</button>
+        <button class="valider" type="button" (click)="fermer()">
+          <app-icone nom="enregistrer" /> C’est noté
+        </button>
       </div>
     }
     @case ('remplacer') {
@@ -163,8 +175,11 @@
         : il faudra imprimer la nouvelle.
       </p>
       <div class="actions">
-        <button type="button" (click)="fermer()">Annuler</button>
+        <button class="annuler" type="button" (click)="fermer()">
+          <app-icone nom="annuler" /> Annuler
+        </button>
         <button class="danger" type="button" [disabled]="enCours()" (click)="creer()">
+          <app-icone nom="actualiser" />
           Remplacer
         </button>
       </div>

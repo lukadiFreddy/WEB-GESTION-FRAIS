@@ -97,13 +97,18 @@ section .note {
 
 // Ressemble aux autres boutons : le vrai bouton est le champ de fichier caché
 .bouton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1.25rem 0.55rem;
-  border: 1px solid var(--noir);
-  border-radius: 0.75rem;
+  border-radius: var(--rayon);
+  background: var(--noir);
+  color: var(--blanc);
+  font-weight: 600;
   transition: background 0.3s;
 
   .photo:hover & {
-    background: var(--survol);
+    background: #1d2636;
   }
 
   .photo:focus-within & {

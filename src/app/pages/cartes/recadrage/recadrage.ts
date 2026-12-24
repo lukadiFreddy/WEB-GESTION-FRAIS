@@ -1,5 +1,7 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
 
+import { Icone } from '../../../partage/icone/icone';
+
 /** Cadre affiché, aux proportions de la photo sur la carte : 22 × 28 mm. */
 const LARGEUR = 220;
 const HAUTEUR = 280;
@@ -8,6 +10,7 @@ const QUALITE = 3;
 
 /** L'agent glisse et agrandit la photo pour placer le visage dans le cadre. */
 @Component({
+  imports: [Icone],
   selector: 'app-recadrage',
   styleUrl: './recadrage.scss',
   templateUrl: './recadrage.html',

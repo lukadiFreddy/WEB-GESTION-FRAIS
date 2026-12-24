@@ -12,16 +12,25 @@
   </div>
   @if (fiche()) {
     <div class="actions">
-      <button type="button" (click)="modifier()">Modifier</button>
+      <button type="button" (click)="modifier()"><app-icone nom="modifier" /> Modifier</button>
       @if (anneesLibres().length) {
-        <button type="button" (click)="reinscrire()">Réinscrire</button>
+        <button type="button" (click)="reinscrire()"><app-icone nom="ajouter" /> Réinscrire</button>
       }
+      <button
+        type="button"
+        routerLink="/paiements/historique"
+        [queryParams]="{ q: fiche()?.etudiant?.matricule }"
+      >
+        <app-icone nom="historique" />
+        Historique
+      </button>
       <button
         class="valider"
         type="button"
         routerLink="/paiements/nouveau"
         [queryParams]="{ etudiant: id() }"
       >
+        <app-icone nom="ajouter" />
         Nouveau paiement
       </button>
     </div>
@@ -45,7 +54,7 @@
         </div>
         <div class="reste" [class.solde]="annee.reste_total <= 0">
           @if (annee.reste_total > 0) {
-            Reste à payer <strong>{{ annee.reste_total }} $</strong>
+            Reste à payer <strong>{{ annee.reste_total | number: '1.0-2' }} $</strong>
           } @else {
             <strong>Tout est payé</strong>
           }
@@ -90,10 +99,10 @@
         <tr [class.annule]="paiement.annule_le">
           <td data-titre="Date">{{ paiement.date_operation | date: 'dd/MM/yyyy' }}</td>
           <td data-titre="Bordereau">{{ paiement.numero_bordereau }}</td>
-          <td data-titre="Montant" class="montant">{{ +paiement.montant }} $</td>
+          <td data-titre="Montant" class="montant">{{ +paiement.montant | number: '1.0-2' }} $</td>
           <td data-titre="État">
             @if (paiement.annule_le) {
-              <span class="refus">Annulé</span>
+              <span class="etat refus">Annulé</span>
               <small>{{ paiement.motif_annulation }}</small>
             } @else {
               <span class="etat">Valide</span>
@@ -127,13 +136,7 @@
         <option value="M">Masculin</option>
       </select>
       <label for="telephone">Téléphone</label>
-      <input
-        id="telephone"
-        type="tel"
-        formControlName="telephone"
-        maxlength="20"
-        autocomplete="off"
-      />
+      <app-telephone champId="telephone" formControlName="telephone" />
       <ng-container [ngTemplateOutlet]="bas" />
     </form>
   } @else {
@@ -167,7 +170,11 @@
     <p class="erreur" role="alert">{{ erreur() }}</p>
   }
   <div class="actions">
-    <button type="button" (click)="fermer()">Annuler</button>
-    <button class="valider" type="submit" [disabled]="enCours()">Enregistrer</button>
+    <button class="annuler" type="button" (click)="fermer()">
+      <app-icone nom="annuler" /> Annuler
+    </button>
+    <button class="valider" type="submit" [disabled]="enCours()">
+      <app-icone nom="enregistrer" /> Enregistrer
+    </button>
   </div>
 </ng-template>

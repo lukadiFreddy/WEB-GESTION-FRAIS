@@ -5,6 +5,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { EMPTY, catchError } from 'rxjs';
 import { ApiEtudiants, Statut, TypeFrais } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
+import { Icone } from '../../../partage/icone/icone';
+import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephone';
 
 const TITRES: Record<TypeFrais, string> = {
   inscription: 'Inscription',
@@ -14,7 +16,7 @@ const TITRES: Record<TypeFrais, string> = {
 };
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [Icone, ReactiveFormsModule, Telephone],
   selector: 'app-nouvel-etudiant',
   styleUrl: './nouvel-etudiant.scss',
   templateUrl: './nouvel-etudiant.html',
@@ -30,7 +32,7 @@ export class NouvelEtudiant {
     postnom: '',
     prenom: '',
     sexe: ['' as 'M' | 'F' | '', Validators.required],
-    telephone: ['', Validators.pattern(/^[0-9+ ]*$/)],
+    telephone: ['', Validators.pattern(TELEPHONE_VALIDE)],
     promotion_id: ['', Validators.required],
     statut: ['nouveau' as Statut, Validators.required],
   });
@@ -74,7 +76,7 @@ export class NouvelEtudiant {
     const { sexe, promotion_id, statut, ...textes } = this.formulaire.getRawValue();
     if (this.formulaire.invalid || !sexe) {
       this.formulaire.markAllAsTouched();
-      this.erreur.set('Vérifiez les champs en rouge.');
+      this.erreur.set('Vérifiez les champs en rouge. Le téléphone a 9 chiffres après +243.');
       return;
     }
 
@@ -84,7 +86,7 @@ export class NouvelEtudiant {
         nom: textes.nom.trim(),
         postnom: textes.postnom.trim() || null,
         prenom: textes.prenom.trim() || null,
-        telephone: textes.telephone.trim() || null,
+        telephone: textes.telephone || null,
         sexe,
         statut,
         promotion_id: Number(promotion_id),

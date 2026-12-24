@@ -19,12 +19,13 @@ import { ApiCartes } from '../../../core/api-cartes';
 import { ApiEtudiants, Fiche } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
 import { preparerPhoto } from '../../../core/photo';
+import { Icone } from '../../../partage/icone/icone';
 import { Recadrage } from '../recadrage/recadrage';
 
 type Fenetre = 'photo' | 'pin' | 'remplacer';
 
 @Component({
-  imports: [DatePipe, ReactiveFormsModule, Recadrage, RouterLink],
+  imports: [DatePipe, Icone, ReactiveFormsModule, Recadrage, RouterLink],
   selector: 'app-delivrer-carte',
   styleUrl: './delivrer-carte.scss',
   templateUrl: './delivrer-carte.html',
