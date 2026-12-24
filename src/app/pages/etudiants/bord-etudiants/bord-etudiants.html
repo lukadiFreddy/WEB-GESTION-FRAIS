@@ -3,7 +3,14 @@
     <h1>Tableau de bord</h1>
     <p>Étudiants{{ tableau() ? ' de l’année ' + tableau()?.annee : '' }}</p>
   </div>
-  <button class="valider" type="button" routerLink="/etudiants/nouveau">Nouvel étudiant</button>
+  <div class="actions">
+    <button type="button" routerLink="/etudiants/liste">
+      <app-icone nom="recherche" /> Liste des étudiants
+    </button>
+    <button class="valider" type="button" routerLink="/etudiants/nouveau">
+      <app-icone nom="ajouter" /> Nouvel étudiant
+    </button>
+  </div>
 </header>
 
 @if (erreur()) {
@@ -11,57 +18,102 @@
 }
 
 @if (tableau(); as t) {
-  <dl class="chiffres">
-    <div class="carte principal">
-      <dt>Étudiants inscrits</dt>
-      <dd>{{ t.total }}</dd>
-      <dd class="detail">{{ t.femmes }} femmes, {{ t.hommes }} hommes</dd>
-    </div>
-    <div class="carte">
-      <dt>Nouveaux</dt>
-      <dd>{{ t.nouveaux }}</dd>
-      <dd class="detail">Paient l’inscription</dd>
-    </div>
-    <div class="carte">
-      <dt>Anciens</dt>
-      <dd>{{ t.anciens }}</dd>
-      <dd class="detail">Paient la réinscription</dd>
-    </div>
-    <div class="carte">
-      <dt>Carte autorisée</dt>
-      <dd>{{ t.en_regle }}</dd>
-      <dd class="detail">{{ t.total - t.en_regle }} pas encore en règle</dd>
-    </div>
-  </dl>
+  <div class="cartes-chiffres">
+    <app-carte-chiffre
+      titre="Inscrits"
+      [valeur]="t.total"
+      icone="diplome"
+      couleur="vert"
+      [detail]="t.promotions.length + ' promotions'"
+    />
+    <app-carte-chiffre
+      titre="Nouveaux"
+      [valeur]="t.nouveaux"
+      icone="ajouter"
+      couleur="violet"
+      [detail]="'Paient l’inscription'"
+    />
+    <app-carte-chiffre
+      titre="Anciens"
+      [valeur]="t.anciens"
+      icone="historique"
+      couleur="bleu"
+      [detail]="'Paient la réinscription'"
+    />
+    <app-carte-chiffre
+      titre="Carte autorisée"
+      [valeur]="t.en_regle"
+      icone="carte"
+      couleur="orange"
+      [detail]="t.total - t.en_regle + ' pas encore autorisés'"
+    />
+    <app-carte-chiffre
+      titre="Tout payé"
+      [valeur]="t.soldes"
+      icone="enregistrer"
+      couleur="vert"
+      [detail]="'N’ont plus rien à payer'"
+    />
+    <app-carte-chiffre
+      titre="Payé en partie"
+      [valeur]="t.partiels"
+      icone="horloge"
+      couleur="orange"
+      [detail]="'Ont encore un reste à payer'"
+    />
+    <app-carte-chiffre
+      titre="Aucun paiement"
+      [valeur]="t.sans_paiement"
+      icone="annuler"
+      couleur="violet"
+      [detail]="'N’ont encore rien payé'"
+    />
+    <app-carte-chiffre
+      titre="Femmes"
+      [valeur]="t.femmes"
+      icone="equipe"
+      couleur="bleu"
+      [detail]="t.hommes + ' hommes'"
+    />
+  </div>
 
   <div class="blocs">
     <section class="carte">
       <h2>Étudiants par promotion</h2>
-      <ul class="barres">
-        @for (promotion of t.promotions; track promotion.code) {
-          <li>
-            <span>{{ promotion.code }}</span>
-            <span class="piste">
-              <span class="barre" [style.width.%]="(promotion.total / maximum()) * 100"></span>
-            </span>
-            <strong>{{ promotion.total }}</strong>
-          </li>
-        } @empty {
-          <li>Aucune promotion.</li>
-        }
-      </ul>
+      <app-barres [groupes]="promotions()" [series]="series" empile />
     </section>
-
     <section class="carte">
-      <h2>Derniers inscrits</h2>
-      <ul class="derniers">
+      <h2>Situation des paiements</h2>
+      <app-anneau [parts]="situation()" unite="étudiants" />
+    </section>
+  </div>
+
+  <section class="periode-bord">
+    <h2>Sur la période</h2>
+    <app-periode [(valeur)]="periode" />
+  </section>
+
+  <div class="blocs large">
+    <section class="carte">
+      <h2>Inscriptions</h2>
+      <p>{{ inscrits() }} {{ inscrits() > 1 ? 'étudiants inscrits' : 'étudiant inscrit' }}</p>
+      <app-courbe
+        titre="Inscriptions"
+        couleur="violet"
+        [points]="t.evolution"
+        [parMois]="t.periode.pas === 'mois'"
+      />
+    </section>
+    <section class="carte">
+      <h2>Derniers inscrits de l’année</h2>
+      <ul class="lignes">
         @for (etudiant of t.derniers; track etudiant.id) {
           <li>
             <a [routerLink]="['/etudiants/liste', etudiant.id]">
               <strong>{{ etudiant.nom }}</strong>
               <small>{{ etudiant.matricule }}</small>
             </a>
-            <span>
+            <span class="droite">
               {{ etudiant.promotion }}
               <small>{{ etudiant.date | date: 'dd/MM/yyyy' }}</small>
             </span>
