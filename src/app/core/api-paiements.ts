@@ -36,6 +36,34 @@ export interface PaiementDetaille extends Paiement {
   annulateur: { name: string } | null;
 }
 
+export type StatutReleve =
+  'conforme' | 'montant' | 'non_enregistre' | 'annule' | 'double' | 'absent';
+
+/** Le relevé de la banque comparé aux paiements. */
+export interface Releve {
+  /** Période couverte par le relevé, vide si aucune date n'est lisible */
+  du: string | null;
+  au: string | null;
+  /** Lignes sans numéro ou sans montant reçu : totaux, retraits… */
+  ignorees: number;
+  lignes: {
+    /** Vide pour un paiement que la banque n'a pas */
+    ligne: number | null;
+    numero: string;
+    montant: number | null;
+    date: string | null;
+    libelle: string | null;
+    statut: StatutReleve;
+    paiement: {
+      numero: string;
+      montant: number;
+      date: string;
+      etudiant: string;
+      matricule: string;
+    } | null;
+  }[];
+}
+
 export interface CriteresPaiements {
   q: string;
   etat: '' | 'valide' | 'annule';
@@ -83,6 +111,12 @@ export class ApiPaiements {
   /** La photo passe par HttpClient : une balise image n'enverrait pas le jeton de connexion. */
   photo(id: number): Observable<Blob> {
     return this.http.get(`${this.url}/paiements/${id}/image`, { responseType: 'blob' });
+  }
+
+  verifierReleve(fichier: File): Observable<Releve> {
+    const donnees = new FormData();
+    donnees.append('releve', fichier);
+    return this.http.post<Releve>(`${this.url}/releves/verifier`, donnees);
   }
 
   annuler(id: number, motif: string): Observable<unknown> {

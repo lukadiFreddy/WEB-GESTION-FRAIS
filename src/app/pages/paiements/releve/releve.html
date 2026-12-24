@@ -1,0 +1,218 @@
+<header class="entete-page">
+  <div>
+    <h1>Relevé de la banque</h1>
+    <p>Comparez le relevé aux paiements enregistrés. Rien n’est modifié.</p>
+  </div>
+  <div class="actions">
+    <button type="button" routerLink="/paiements/historique">
+      <app-icone nom="historique" /> Historique
+    </button>
+  </div>
+</header>
+
+<section class="carte">
+  <h2>Fichier du relevé</h2>
+  <label class="depot" (dragover)="$event.preventDefault()" (drop)="deposer($event)">
+    <input
+      #choix
+      class="invisible"
+      type="file"
+      accept=".xlsx,.csv"
+      [disabled]="enCours()"
+      (change)="verifier(choix.files?.[0]); choix.value = ''"
+    />
+    <app-icone nom="fiche" />
+    <strong>{{ fichier() || 'Choisir un fichier Excel ou CSV' }}</strong>
+    <span role="status">
+      {{
+        enCours()
+          ? 'Vérification en cours…'
+          : fichier()
+            ? 'Cliquez pour en choisir un autre'
+            : 'Vous pouvez aussi le glisser ici'
+      }}
+    </span>
+  </label>
+  <p>
+    Il faut une colonne « Numéro du bordereau » et une colonne « Montant ». La colonne « Date »
+    permet aussi de trouver les paiements absents du relevé.
+    <a href="modele-releve.xlsx" download>Télécharger le modèle Excel</a>
+  </p>
+</section>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+@if (resultat(); as r) {
+  <div class="cartes-chiffres">
+    <app-carte-chiffre
+      titre="Conformes"
+      [valeur]="nombres().conforme"
+      icone="enregistrer"
+      couleur="vert"
+      detail="Même numéro et même montant"
+    />
+    <app-carte-chiffre
+      titre="Montant différent"
+      [valeur]="nombres().montant"
+      icone="dollar"
+      couleur="orange"
+      detail="À corriger"
+    />
+    <app-carte-chiffre
+      titre="Absents du relevé"
+      [valeur]="nombres().absent"
+      icone="annuler"
+      couleur="violet"
+      detail="La banque ne les a pas"
+    />
+    <app-carte-chiffre
+      titre="Pas enregistrés"
+      [valeur]="nombres().non_enregistre"
+      icone="horloge"
+      couleur="bleu"
+      detail="Reçus par la banque seulement"
+    />
+  </div>
+
+  <section class="carte liste">
+    <header>
+      <div>
+        <h2>Résultat</h2>
+        <p role="status">
+          {{ trouvees().length }} {{ trouvees().length > 1 ? 'lignes' : 'ligne' }}
+          @if (r.du) {
+            du {{ r.du | date: 'dd/MM/yyyy' }} au {{ r.au | date: 'dd/MM/yyyy' }}
+          }
+        </p>
+      </div>
+
+      <div class="filtres" role="search">
+        <div class="recherche">
+          <app-icone nom="recherche" />
+          <input
+            #texte
+            type="search"
+            aria-label="Rechercher une ligne"
+            placeholder="Bordereau, étudiant"
+            [value]="recherche()"
+            (input)="chercher(texte.value)"
+          />
+        </div>
+        <select #choisi aria-label="Statut" (change)="choisirStatut(choisi.value)">
+          <option value="" [selected]="!statut()">Tous les statuts</option>
+          @for (s of ordre; track s) {
+            <option [value]="s" [selected]="statut() === s">
+              {{ statuts[s].titre }} ({{ nombres()[s] }})
+            </option>
+          }
+        </select>
+        @if (recherche() || statut()) {
+          <button class="annuler" type="button" (click)="effacer()">
+            <app-icone nom="annuler" />
+            Effacer
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (!r.du) {
+      <p class="remarque">
+        Aucune date lue dans le fichier : les paiements absents du relevé ne peuvent pas être
+        cherchés.
+      </p>
+    }
+    @if (r.ignorees) {
+      <p class="remarque">
+        {{ r.ignorees }} {{ r.ignorees > 1 ? 'lignes ignorées' : 'ligne ignorée' }} : sans numéro ou
+        sans montant reçu.
+      </p>
+    }
+
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Bordereau</th>
+          <th>Date</th>
+          <th>Étudiant</th>
+          <th>Banque</th>
+          <th>Enregistré</th>
+          <th>Statut</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ligne of visibles(); track $index) {
+          <tr>
+            <td data-titre="Bordereau">
+              {{ ligne.numero }}
+              @if (ligne.ligne) {
+                <small>Ligne {{ ligne.ligne }}</small>
+              }
+            </td>
+            <td data-titre="Date">{{ (ligne.date | date: 'dd/MM/yyyy') || 'Non lue' }}</td>
+            <td data-titre="Étudiant">
+              {{ ligne.paiement?.etudiant ?? 'Inconnu' }}
+              <small>{{ ligne.paiement?.matricule }}</small>
+            </td>
+            <td data-titre="Banque" class="montant">
+              {{ ligne.montant === null ? 'Rien' : (ligne.montant | number: '1.0-2') + ' $' }}
+            </td>
+            <td data-titre="Enregistré" class="montant">
+              {{ ligne.paiement ? (ligne.paiement.montant | number: '1.0-2') + ' $' : 'Rien' }}
+            </td>
+            <td data-titre="Statut">
+              <span
+                class="etat"
+                [title]="statuts[ligne.statut].aide"
+                [class.refus]="ligne.statut === 'absent' || ligne.statut === 'montant'"
+                [class.inactif]="ligne.statut !== 'conforme'"
+              >
+                {{ statuts[ligne.statut].titre }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button
+                  type="button"
+                  routerLink="/paiements/historique"
+                  [queryParams]="{ q: ligne.paiement?.numero }"
+                  [disabled]="!ligne.paiement"
+                >
+                  <app-icone nom="voir" /> Voir
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="sans-donnees" colspan="7">Aucune ligne trouvée.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (pages() > 1) {
+      <nav class="pages" aria-label="Pages">
+        <button
+          type="button"
+          [disabled]="numeroPage() === 1"
+          (click)="numeroPage.set(numeroPage() - 1)"
+        >
+          <app-icone nom="precedent" />
+          Précédent
+        </button>
+        <span>Page {{ numeroPage() }} sur {{ pages() }}</span>
+        <button
+          type="button"
+          [disabled]="numeroPage() === pages()"
+          (click)="numeroPage.set(numeroPage() + 1)"
+        >
+          Suivant
+          <app-icone nom="suivant" />
+        </button>
+      </nav>
+    }
+  </section>
+}

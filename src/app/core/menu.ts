@@ -68,6 +68,12 @@ export const MENU: Module[] = [
         description: 'Retrouver un paiement et son bordereau.',
         permission: 'paiements.voir',
       },
+      {
+        titre: 'Relevé de la banque',
+        chemin: 'releve',
+        description: 'Comparer le relevé aux paiements enregistrés.',
+        permission: 'paiements.verifier',
+      },
     ],
   },
   {

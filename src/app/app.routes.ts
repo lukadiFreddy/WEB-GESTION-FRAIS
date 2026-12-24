@@ -76,6 +76,10 @@ export const routes: Routes = [
           import('./pages/paiements/historique/historique').then((m) => m.Historique),
       },
       {
+        path: 'paiements/releve',
+        loadComponent: () => import('./pages/paiements/releve/releve').then((m) => m.Releve),
+      },
+      {
         path: 'cartes/tableau-de-bord',
         loadComponent: () =>
           import('./pages/cartes/bord-cartes/bord-cartes').then((m) => m.BordCartes),

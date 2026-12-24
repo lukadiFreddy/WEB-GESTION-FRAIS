@@ -11,6 +11,7 @@ export type Permission =
   | 'paiements.voir'
   | 'paiements.enregistrer'
   | 'paiements.annuler'
+  | 'paiements.verifier'
   | 'cartes.voir'
   | 'cartes.delivrer'
   | 'messages.diffuser'

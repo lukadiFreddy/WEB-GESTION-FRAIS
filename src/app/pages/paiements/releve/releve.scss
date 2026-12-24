@@ -1,0 +1,42 @@
+.depot {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin: 1rem 0;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--bordure);
+  border-radius: var(--rayon);
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.3s;
+
+  &:hover {
+    background: var(--survol);
+  }
+
+  &:focus-within {
+    outline: 3px solid rgb(17 24 39 / 10%);
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--gris);
+    font-weight: 400;
+  }
+}
+
+.carte a {
+  color: var(--noir);
+  font-weight: 700;
+}
+
+.cartes-chiffres {
+  margin-top: 1rem;
+}
+
+.carte .remarque {
+  margin: 0 0 1rem;
+}

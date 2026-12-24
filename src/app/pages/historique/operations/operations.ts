@@ -24,6 +24,7 @@ const ACTIONS: Record<string, string> = {
   modification: 'Modification',
   annulation: 'Annulation',
   suppression: 'Suppression',
+  verification: 'Vérification',
   connexion: 'Connexion',
 };
 
