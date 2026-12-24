@@ -4,7 +4,12 @@
     <p>Cartes{{ tableau() ? ' de l’année ' + tableau()?.annee : '' }}</p>
   </div>
   <div class="actions">
-    <button class="valider" type="button" routerLink="/cartes/delivrer">
+    <button
+      *appPeut="'cartes.delivrer'"
+      class="valider"
+      type="button"
+      routerLink="/cartes/delivrer"
+    >
       <app-icone nom="carte" /> Délivrer une carte
     </button>
   </div>
@@ -68,6 +73,7 @@
               <small>{{ etudiant.matricule }}, {{ etudiant.promotion }}</small>
             </span>
             <button
+              *appPeut="'cartes.delivrer'"
               type="button"
               routerLink="/cartes/delivrer"
               [queryParams]="{ etudiant: etudiant.id }"
@@ -88,7 +94,10 @@
       <ul class="lignes">
         @for (carte of t.dernieres; track carte.id) {
           <li>
-            <a routerLink="/cartes/delivrer" [queryParams]="{ etudiant: carte.id }">
+            <a
+              [routerLink]="auth.peut('cartes.delivrer') ? '/cartes/delivrer' : null"
+              [queryParams]="{ etudiant: carte.id }"
+            >
               <strong>{{ carte.nom }}</strong>
               <small>{{ carte.matricule }}</small>
             </a>

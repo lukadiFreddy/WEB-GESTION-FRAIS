@@ -17,9 +17,10 @@ import { ApiPaiements, CriteresPaiements, PaiementDetaille } from '../../../core
 import { Auth } from '../../../core/auth';
 import { messageErreur } from '../../../core/erreur';
 import { Icone } from '../../../partage/icone/icone';
+import { Peut } from '../../../partage/peut/peut';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, Icone, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, Icone, Peut, ReactiveFormsModule, RouterLink],
   selector: 'app-historique',
   styleUrl: './historique.scss',
   templateUrl: './historique.html',
@@ -32,7 +33,7 @@ export class Historique {
   private readonly router = inject(Router);
   private chargementPhoto?: Subscription;
 
-  protected readonly estAdmin = inject(Auth).estAdmin;
+  protected readonly auth = inject(Auth);
   protected readonly info = signal('');
   protected readonly erreurPage = signal('');
   protected readonly erreur = signal('');

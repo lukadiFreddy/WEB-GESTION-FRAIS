@@ -8,9 +8,10 @@ import { EMPTY, catchError, debounceTime, switchMap } from 'rxjs';
 import { ApiEtudiants, Criteres, Etudiant, Statut } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
 import { Icone } from '../../../partage/icone/icone';
+import { Peut } from '../../../partage/peut/peut';
 
 @Component({
-  imports: [DatePipe, Icone, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, Icone, Peut, ReactiveFormsModule, RouterLink],
   selector: 'app-liste-etudiants',
   styleUrl: './liste-etudiants.scss',
   templateUrl: './liste-etudiants.html',

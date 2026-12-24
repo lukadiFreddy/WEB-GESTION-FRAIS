@@ -12,11 +12,16 @@
   </div>
   @if (fiche()) {
     <div class="actions">
-      <button type="button" (click)="modifier()"><app-icone nom="modifier" /> Modifier</button>
+      <button *appPeut="'etudiants.gerer'" type="button" (click)="modifier()">
+        <app-icone nom="modifier" /> Modifier
+      </button>
       @if (anneesLibres().length) {
-        <button type="button" (click)="reinscrire()"><app-icone nom="ajouter" /> Réinscrire</button>
+        <button *appPeut="'etudiants.gerer'" type="button" (click)="reinscrire()">
+          <app-icone nom="ajouter" /> Réinscrire
+        </button>
       }
       <button
+        *appPeut="'paiements.voir'"
         type="button"
         routerLink="/paiements/historique"
         [queryParams]="{ q: fiche()?.etudiant?.matricule }"
@@ -25,6 +30,7 @@
         Historique
       </button>
       <button
+        *appPeut="'paiements.enregistrer'"
         class="valider"
         type="button"
         routerLink="/paiements/nouveau"

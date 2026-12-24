@@ -19,6 +19,7 @@ import { ApiEtudiants, Fiche, Statut, TITRES_FRAIS } from '../../../core/api-etu
 import { messageErreur } from '../../../core/erreur';
 import { Icone } from '../../../partage/icone/icone';
 import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephone';
+import { Peut } from '../../../partage/peut/peut';
 
 @Component({
   imports: [
@@ -26,6 +27,7 @@ import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephon
     DecimalPipe,
     Icone,
     NgTemplateOutlet,
+    Peut,
     ReactiveFormsModule,
     RouterLink,
     Telephone,

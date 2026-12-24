@@ -1,0 +1,165 @@
+<header class="entete-page">
+  <div>
+    <h1>Rôles et permissions</h1>
+    <p>Choisir ce que chaque rôle peut voir et faire.</p>
+  </div>
+  <div class="actions">
+    <button type="button" routerLink="/parametres/utilisateurs">
+      <app-icone nom="equipe" /> Utilisateurs
+    </button>
+    <button class="valider" type="button" (click)="ouvrir('modifier')">
+      <app-icone nom="ajouter" /> Nouveau rôle
+    </button>
+  </div>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Rôles</h2>
+      <p role="status">
+        @if (visibles(); as liste) {
+          {{ liste.length }} {{ liste.length > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher un rôle"
+          placeholder="Nom du rôle"
+        />
+      </div>
+      <select formControlName="etat" aria-label="État">
+        <option value="">Tous les états</option>
+        <option value="actif">Actifs</option>
+        <option value="inactif">Désactivés</option>
+      </select>
+    </form>
+  </header>
+
+  @if (visibles(); as liste) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Rôle</th>
+          <th>Permissions</th>
+          <th>Comptes</th>
+          <th>État</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (role of liste; track role.id) {
+          <tr>
+            <td>
+              <strong>{{ role.nom }}</strong>
+              <small>{{ role.description }}</small>
+            </td>
+            <td data-titre="Permissions">{{ role.permissions.length }} sur {{ total() }}</td>
+            <td data-titre="Comptes">{{ role.utilisateurs_count }}</td>
+            <td data-titre="État">
+              <span class="etat" [class.inactif]="!role.actif">
+                {{ role.actif ? 'Actif' : 'Désactivé' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="ouvrir('modifier', role)">
+                  <app-icone nom="modifier" /> Modifier
+                </button>
+                <button type="button" [disabled]="enCours()" (click)="basculer(role)">
+                  <app-icone nom="desactiver" /> {{ role.actif ? 'Désactiver' : 'Activer' }}
+                </button>
+                <button class="rouge" type="button" (click)="ouvrir('supprimer', role)">
+                  <app-icone nom="supprimer" /> Supprimer
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">Aucun rôle trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+    @if (blocage()) {
+      <h2 id="titre-fenetre">
+        {{ choisi()?.nom }} ne peut pas être
+        {{
+          operation() === 'modifier'
+            ? 'modifié'
+            : operation() === 'supprimer'
+              ? 'supprimé'
+              : 'désactivé'
+        }}
+      </h2>
+      <p>{{ blocage() }}</p>
+    } @else if (operation() === 'supprimer') {
+      <h2 id="titre-fenetre">Supprimer {{ choisi()?.nom }} ?</h2>
+      <p>Le rôle sera effacé définitivement.</p>
+    } @else {
+      <h2 id="titre-fenetre">{{ choisi() ? 'Modifier ' + choisi()?.nom : 'Nouveau rôle' }}</h2>
+
+      <label for="nom">Nom</label>
+      <input id="nom" formControlName="nom" maxlength="50" autocomplete="off" />
+
+      <label for="description">Description (facultatif)</label>
+      <input id="description" formControlName="description" maxlength="255" autocomplete="off" />
+
+      <div class="permissions">
+        @for (groupe of groupes(); track groupe.module) {
+          <fieldset>
+            <legend>{{ groupe.module }}</legend>
+            @for (permission of groupe.permissions; track permission.cle) {
+              <label class="case">
+                <input
+                  type="checkbox"
+                  [checked]="cochees().has(permission.cle)"
+                  (change)="cocher(permission.cle, groupe)"
+                />
+                {{ permission.titre }}
+              </label>
+            }
+          </fieldset>
+        }
+      </div>
+    }
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <div class="actions">
+      <button class="annuler" type="button" (click)="fermer()">
+        <app-icone nom="annuler" /> {{ blocage() ? 'Fermer' : 'Annuler' }}
+      </button>
+      @if (!blocage()) {
+        <button
+          type="submit"
+          [class]="operation() === 'supprimer' ? 'danger' : 'valider'"
+          [disabled]="enCours()"
+        >
+          <app-icone [nom]="operation() === 'supprimer' ? 'supprimer' : 'enregistrer'" />
+          {{ operation() === 'supprimer' ? 'Supprimer' : 'Enregistrer' }}
+        </button>
+      }
+    </div>
+  </form>
+</dialog>

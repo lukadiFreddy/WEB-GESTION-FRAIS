@@ -498,6 +498,26 @@ td .actions button:nth-child(2) {
   color: var(--gris);
 }
 
+// Case à cocher avec son texte
+dialog .case {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  font-weight: 500;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1.15rem;
+    min-height: 0;
+    height: 1.15rem;
+    margin: 0.15rem 0 0;
+    padding: 0;
+    accent-color: var(--vert);
+  }
+}
+
 // Tableaux de bord
 .cartes-chiffres {
   display: grid;

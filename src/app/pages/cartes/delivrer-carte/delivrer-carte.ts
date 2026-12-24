@@ -21,11 +21,12 @@ import { messageErreur } from '../../../core/erreur';
 import { preparerPhoto } from '../../../core/photo';
 import { Icone } from '../../../partage/icone/icone';
 import { Recadrage } from '../recadrage/recadrage';
+import { Peut } from '../../../partage/peut/peut';
 
 type Fenetre = 'photo' | 'pin' | 'remplacer';
 
 @Component({
-  imports: [DatePipe, Icone, ReactiveFormsModule, Recadrage, RouterLink],
+  imports: [DatePipe, Icone, Peut, ReactiveFormsModule, Recadrage, RouterLink],
   selector: 'app-delivrer-carte',
   styleUrl: './delivrer-carte.scss',
   templateUrl: './delivrer-carte.html',

@@ -7,7 +7,12 @@
     <button type="button" routerLink="/etudiants/liste">
       <app-icone nom="recherche" /> Liste des étudiants
     </button>
-    <button class="valider" type="button" routerLink="/etudiants/nouveau">
+    <button
+      *appPeut="'etudiants.gerer'"
+      class="valider"
+      type="button"
+      routerLink="/etudiants/nouveau"
+    >
       <app-icone nom="ajouter" /> Nouvel étudiant
     </button>
   </div>

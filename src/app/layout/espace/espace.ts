@@ -26,7 +26,10 @@ export class Espace {
   protected readonly ouverts = signal<ReadonlySet<string>>(new Set());
 
   protected readonly modules = computed(() =>
-    MENU.filter((module) => !module.adminSeulement || this.auth.estAdmin()),
+    MENU.map((module) => ({
+      ...module,
+      liens: module.liens.filter((lien) => this.auth.peut(lien.permission)),
+    })).filter((module) => module.liens.length),
   );
 
   constructor() {
@@ -56,6 +59,7 @@ export class Espace {
   /** Recharge les données de la page ouverte, sans recharger toute l'application. */
   protected actualiser(): void {
     this.pageVisible.set(false);
+    this.auth.rafraichir().subscribe({ error: () => {} });
     setTimeout(() => this.pageVisible.set(true), 400);
   }
 

@@ -3,7 +3,12 @@
     <h1>Historique</h1>
     <p>Retrouver un paiement et son bordereau.</p>
   </div>
-  <button class="valider" type="button" routerLink="/paiements/nouveau">
+  <button
+    *appPeut="'paiements.enregistrer'"
+    class="valider"
+    type="button"
+    routerLink="/paiements/nouveau"
+  >
     <app-icone nom="ajouter" /> Nouveau paiement
   </button>
 </header>
@@ -89,7 +94,7 @@
                 <button type="button" (click)="voir(paiement)">
                   <app-icone nom="voir" /> Voir
                 </button>
-                @if (estAdmin()) {
+                @if (auth.peut('paiements.annuler')) {
                   <button
                     class="rouge"
                     type="button"

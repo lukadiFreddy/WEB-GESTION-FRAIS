@@ -1,0 +1,17 @@
+.permissions {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0.25rem 1rem 0.85rem;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+
+legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}

@@ -26,7 +26,7 @@
     <p>{{ auth.utilisateur()?.email }}</p>
     <div class="etats">
       <span class="etat">Actif</span>
-      <span class="etat inactif">{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</span>
+      <span class="etat inactif">{{ auth.utilisateur()?.role.nom }}</span>
     </div>
 
     <input

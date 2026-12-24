@@ -50,6 +50,7 @@
           </p>
           <div class="actions">
             <button
+              *appPeut="'paiements.enregistrer'"
               class="valider"
               type="button"
               routerLink="/paiements/nouveau"
@@ -92,7 +93,11 @@
       } @else if (anneeActive()) {
         <p class="note">Cet étudiant n’est pas inscrit pour l’année {{ anneeActive() }}.</p>
         <div class="actions">
-          <button type="button" [routerLink]="['/etudiants/liste', f.etudiant.id]">
+          <button
+            *appPeut="'etudiants.voir'"
+            type="button"
+            [routerLink]="['/etudiants/liste', f.etudiant.id]"
+          >
             <app-icone nom="fiche" />
             Ouvrir sa fiche
           </button>

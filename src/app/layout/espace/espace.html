@@ -56,7 +56,7 @@
       </span>
       <span class="identite">
         {{ auth.utilisateur()?.name }}
-        <small>{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</small>
+        <small>{{ auth.utilisateur()?.role.nom }}</small>
       </span>
       <app-icone class="fleche" nom="chevron" />
     </button>
@@ -65,7 +65,7 @@
       <div class="options">
         <strong>{{ auth.utilisateur()?.name }}</strong>
         <p>{{ auth.utilisateur()?.email }}</p>
-        <span class="etat inactif">{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</span>
+        <span class="etat inactif">{{ auth.utilisateur()?.role.nom }}</span>
         <a routerLink="/profil">
           <app-icone nom="profil" />
           Mon profil

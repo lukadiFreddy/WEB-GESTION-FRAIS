@@ -3,7 +3,7 @@
     <h1>Nouveau paiement</h1>
     <p>Ajoutez la photo du bordereau : le formulaire se remplit tout seul.</p>
   </div>
-  <button type="button" routerLink="/paiements/historique">
+  <button *appPeut="'paiements.voir'" type="button" routerLink="/paiements/historique">
     <app-icone nom="historique" />
     Historique
   </button>
@@ -30,7 +30,11 @@
       }
     </dl>
     <div class="actions">
-      <button type="button" [routerLink]="['/etudiants/liste', choisi()?.id]">
+      <button
+        *appPeut="'etudiants.voir'"
+        type="button"
+        [routerLink]="['/etudiants/liste', choisi()?.id]"
+      >
         <app-icone nom="fiche" /> Voir la fiche
       </button>
       <button class="valider" type="button" (click)="recommencer()">

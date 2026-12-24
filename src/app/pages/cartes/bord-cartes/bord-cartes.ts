@@ -5,6 +5,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EMPTY, catchError, switchMap } from 'rxjs';
 import { ApiTableaux } from '../../../core/api-tableaux';
+import { Auth } from '../../../core/auth';
 import { messageErreur } from '../../../core/erreur';
 import { Anneau, Part } from '../../../partage/graphiques/anneau';
 import { Barres, Serie } from '../../../partage/graphiques/barres';
@@ -12,15 +13,17 @@ import { CarteChiffre } from '../../../partage/graphiques/carte-chiffre';
 import { Courbe } from '../../../partage/graphiques/courbe';
 import { Icone } from '../../../partage/icone/icone';
 import { ChoixPeriode, periode } from '../../../partage/periode/periode';
+import { Peut } from '../../../partage/peut/peut';
 
 @Component({
-  imports: [Anneau, Barres, CarteChiffre, ChoixPeriode, Courbe, DatePipe, Icone, RouterLink],
+  imports: [Anneau, Barres, CarteChiffre, ChoixPeriode, Courbe, DatePipe, Icone, Peut, RouterLink],
   selector: 'app-bord-cartes',
   styleUrl: './bord-cartes.scss',
   templateUrl: './bord-cartes.html',
 })
 export class BordCartes {
   private readonly api = inject(ApiTableaux);
+  protected readonly auth = inject(Auth);
 
   protected readonly erreur = signal('');
   protected readonly periode = signal(periode('6m'));

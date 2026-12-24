@@ -4,11 +4,32 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
+/** Les mêmes noms que dans l'API (App\Models\Role). */
+export type Permission =
+  | 'etudiants.voir'
+  | 'etudiants.gerer'
+  | 'paiements.voir'
+  | 'paiements.enregistrer'
+  | 'paiements.annuler'
+  | 'cartes.voir'
+  | 'cartes.delivrer'
+  | 'parametres.gerer'
+  | 'utilisateurs.gerer';
+
+export interface Role {
+  id: number;
+  nom: string;
+  description: string | null;
+  permissions: Permission[];
+  actif: boolean;
+  acces_total: boolean;
+}
+
 export interface Utilisateur {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'agent';
+  role: Role;
   actif: boolean;
   photo?: string | null;
 }
@@ -28,7 +49,6 @@ export class Auth {
 
   readonly utilisateur = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.token ?? null);
-  readonly estAdmin = computed(() => this.utilisateur()?.role === 'admin');
   readonly initiales = computed(() =>
     (this.utilisateur()?.name ?? '')
       .split(' ')
@@ -58,6 +78,19 @@ export class Auth {
         this.photo.set('');
       });
     });
+  }
+
+  /** Vrai si le rôle a cette permission, ou au moins une de la liste. */
+  peut(permission: Permission | Permission[]): boolean {
+    const permissions = this.utilisateur()?.role.permissions ?? [];
+    return [permission].flat().some((p) => permissions.includes(p));
+  }
+
+  /** Relit le compte : son rôle a pu changer depuis la connexion. */
+  rafraichir(): Observable<Utilisateur> {
+    return this.http
+      .get<Utilisateur>(`${environment.apiUrl}/profil`)
+      .pipe(tap((user) => this.mettreAJour(user)));
   }
 
   connexion(email: string, password: string): Observable<Session> {
@@ -119,7 +152,9 @@ export class Auth {
 
   private lire(): Session | null {
     try {
-      return JSON.parse(sessionStorage.getItem(CLE) ?? 'null');
+      const session: Session | null = JSON.parse(sessionStorage.getItem(CLE) ?? 'null');
+      // Session ouverte avant l'arrivée des rôles : il faut se reconnecter
+      return session?.user.role?.permissions ? session : null;
     } catch {
       return null;
     }

@@ -7,7 +7,12 @@
     <button type="button" routerLink="/paiements/historique">
       <app-icone nom="historique" /> Historique
     </button>
-    <button class="valider" type="button" routerLink="/paiements/nouveau">
+    <button
+      *appPeut="'paiements.enregistrer'"
+      class="valider"
+      type="button"
+      routerLink="/paiements/nouveau"
+    >
       <app-icone nom="ajouter" /> Nouveau paiement
     </button>
   </div>

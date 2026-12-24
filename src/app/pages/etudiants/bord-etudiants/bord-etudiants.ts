@@ -12,9 +12,10 @@ import { CarteChiffre } from '../../../partage/graphiques/carte-chiffre';
 import { Courbe } from '../../../partage/graphiques/courbe';
 import { Icone } from '../../../partage/icone/icone';
 import { ChoixPeriode, periode } from '../../../partage/periode/periode';
+import { Peut } from '../../../partage/peut/peut';
 
 @Component({
-  imports: [Anneau, Barres, CarteChiffre, ChoixPeriode, Courbe, DatePipe, Icone, RouterLink],
+  imports: [Anneau, Barres, CarteChiffre, ChoixPeriode, Courbe, DatePipe, Icone, Peut, RouterLink],
   selector: 'app-bord-etudiants',
   styleUrl: './bord-etudiants.scss',
   templateUrl: './bord-etudiants.html',

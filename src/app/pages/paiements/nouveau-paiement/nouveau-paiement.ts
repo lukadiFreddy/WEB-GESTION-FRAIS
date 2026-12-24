@@ -11,6 +11,7 @@ import { messageErreur } from '../../../core/erreur';
 import { preparerPhoto } from '../../../core/photo';
 import { Chiffres } from '../../../partage/chiffres/chiffres';
 import { Icone } from '../../../partage/icone/icone';
+import { Peut } from '../../../partage/peut/peut';
 
 interface Choix {
   id: number;
@@ -19,7 +20,7 @@ interface Choix {
 }
 
 @Component({
-  imports: [Chiffres, DecimalPipe, Icone, ReactiveFormsModule, RouterLink],
+  imports: [Chiffres, DecimalPipe, Icone, Peut, ReactiveFormsModule, RouterLink],
   selector: 'app-nouveau-paiement',
   styleUrl: './nouveau-paiement.scss',
   templateUrl: './nouveau-paiement.html',

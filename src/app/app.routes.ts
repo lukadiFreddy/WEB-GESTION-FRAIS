@@ -1,5 +1,12 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, inviteGuard, otpGuard } from './core/auth-guard';
+import {
+  accueil,
+  authGuard,
+  droitGuard,
+  inviteGuard,
+  otpGuard,
+  verrouGuard,
+} from './core/auth-guard';
 import { MENU } from './core/menu';
 import { Espace } from './layout/espace/espace';
 import { AVenir } from './pages/a-venir/a-venir';
@@ -11,7 +18,7 @@ const pagesAVenir: Routes = MENU.flatMap((module) =>
     path: `${module.chemin}/${lien.chemin}`,
     component: AVenir,
     data: { titre: lien.titre, description: lien.description },
-    canActivate: module.adminSeulement ? [adminGuard, otpGuard] : [],
+    canActivate: module.protege ? [otpGuard] : [],
   })),
 );
 
@@ -27,8 +34,9 @@ export const routes: Routes = [
     path: '',
     component: Espace,
     canActivate: [authGuard],
+    canActivateChild: [droitGuard], // permission de chaque page : voir menu.ts
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'etudiants/tableau-de-bord' },
+      { path: '', pathMatch: 'full', redirectTo: accueil },
       // Les vraies pages s'ajoutent ici, avant les pages provisoires
       {
         path: 'etudiants/tableau-de-bord',
@@ -83,25 +91,36 @@ export const routes: Routes = [
       },
       {
         path: 'verrou',
-        canActivate: [adminGuard],
+        canActivate: [verrouGuard],
         loadComponent: () => import('./pages/parametres/verrou/verrou').then((m) => m.Verrou),
       },
       {
         path: 'parametres/promotions',
-        canActivate: [adminGuard, otpGuard],
+        canActivate: [otpGuard],
         loadComponent: () =>
           import('./pages/parametres/promotions/promotions').then((m) => m.Promotions),
       },
       {
         path: 'parametres/annees',
-        canActivate: [adminGuard, otpGuard],
+        canActivate: [otpGuard],
         loadComponent: () => import('./pages/parametres/annees/annees').then((m) => m.Annees),
       },
       {
         path: 'parametres/frais',
-        canActivate: [adminGuard, otpGuard],
+        canActivate: [otpGuard],
         loadComponent: () =>
           import('./pages/parametres/montants/montants').then((m) => m.MontantsFrais),
+      },
+      {
+        path: 'parametres/utilisateurs',
+        canActivate: [otpGuard],
+        loadComponent: () =>
+          import('./pages/parametres/utilisateurs/utilisateurs').then((m) => m.Utilisateurs),
+      },
+      {
+        path: 'parametres/roles',
+        canActivate: [otpGuard],
+        loadComponent: () => import('./pages/parametres/roles/roles').then((m) => m.Roles),
       },
       // Toujours en dernier
       ...pagesAVenir,

@@ -1,0 +1,175 @@
+<header class="entete-page">
+  <div>
+    <h1>Utilisateurs</h1>
+    <p>Créer un compte, lui donner un rôle, le désactiver ou le supprimer.</p>
+  </div>
+  <div class="actions">
+    <button type="button" routerLink="/parametres/roles">
+      <app-icone nom="cle" /> Rôles et permissions
+    </button>
+    <button class="valider" type="button" (click)="ouvrir(null)">
+      <app-icone nom="ajouter" /> Nouveau compte
+    </button>
+  </div>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Comptes</h2>
+      <p role="status">
+        @if (visibles(); as liste) {
+          {{ liste.length }} {{ liste.length > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher un compte"
+          placeholder="Nom ou e-mail"
+        />
+      </div>
+      <select formControlName="role" aria-label="Rôle">
+        <option [value]="0">Tous les rôles</option>
+        @for (role of roles(); track role.id) {
+          <option [value]="role.id">{{ role.nom }}</option>
+        }
+      </select>
+      <select formControlName="etat" aria-label="État">
+        <option value="">Tous les états</option>
+        <option value="actif">Actifs</option>
+        <option value="inactif">Désactivés</option>
+      </select>
+    </form>
+  </header>
+
+  @if (visibles(); as liste) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th>Dernière activité</th>
+          <th>État</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (compte of liste; track compte.id) {
+          <tr>
+            <td>
+              <strong>{{ compte.name }}{{ estMoi(compte) ? ' (vous)' : '' }}</strong>
+              <small>{{ compte.email }}</small>
+            </td>
+            <td data-titre="Rôle">{{ compte.role.nom }}</td>
+            <td data-titre="Dernière activité">
+              {{ (compte.derniere_activite | date: 'dd/MM/yyyy HH:mm') ?? 'Aucune session' }}
+            </td>
+            <td data-titre="État">
+              <span class="etat" [class.inactif]="!compte.actif">
+                {{ compte.actif ? 'Actif' : 'Désactivé' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="ouvrir(compte)">
+                  <app-icone nom="modifier" /> Modifier
+                </button>
+                <button type="button" [disabled]="enCours()" (click)="basculer(compte)">
+                  <app-icone nom="desactiver" /> {{ compte.actif ? 'Désactiver' : 'Activer' }}
+                </button>
+                <button class="rouge" type="button" (click)="confirmerSuppression(compte)">
+                  <app-icone nom="supprimer" /> Supprimer
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">Aucun compte trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" autocomplete="off" novalidate>
+    @if (suppression()) {
+      <h2 id="titre-fenetre">Supprimer {{ choisi()?.name }} ?</h2>
+      <p>
+        Le compte sera effacé définitivement. S’il a déjà enregistré des paiements, désactivez-le
+        plutôt : il ne pourra plus se connecter et rien ne sera perdu.
+      </p>
+    } @else {
+      <h2 id="titre-fenetre">{{ choisi() ? 'Modifier le compte' : 'Nouveau compte' }}</h2>
+
+      <label for="name">Nom complet</label>
+      <input id="name" formControlName="name" maxlength="100" autocomplete="off" />
+
+      <label for="email">E-mail de connexion</label>
+      <input id="email" type="email" formControlName="email" autocomplete="off" />
+
+      <label for="role">Rôle</label>
+      <select id="role" formControlName="role_id">
+        <option [value]="0" disabled>Choisir un rôle</option>
+        @for (role of rolesProposes(); track role.id) {
+          <option [value]="role.id">{{ role.nom }}</option>
+        }
+      </select>
+      @if (estMoi(choisi())) {
+        <p class="note">Vous ne pouvez pas changer votre propre rôle.</p>
+      } @else if (description()) {
+        <p class="note">{{ description() }}</p>
+      }
+
+      <label for="password">
+        {{ choisi() ? 'Nouveau mot de passe (vide : ne change pas)' : 'Mot de passe provisoire' }}
+      </label>
+      <input
+        id="password"
+        formControlName="password"
+        maxlength="72"
+        autocomplete="new-password"
+        [type]="motDePasseVisible() ? 'text' : 'password'"
+      />
+      <label class="case">
+        <input
+          type="checkbox"
+          [checked]="motDePasseVisible()"
+          (change)="motDePasseVisible.set(!motDePasseVisible())"
+        />
+        Afficher le mot de passe
+      </label>
+      @if (!choisi()) {
+        <p class="note">La personne pourra le changer dans « Mon profil ».</p>
+      }
+    }
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <div class="actions">
+      <button class="annuler" type="button" (click)="fermer()">
+        <app-icone nom="annuler" /> Annuler
+      </button>
+      <button type="submit" [class]="suppression() ? 'danger' : 'valider'" [disabled]="enCours()">
+        <app-icone [nom]="suppression() ? 'supprimer' : 'enregistrer'" />
+        {{ suppression() ? 'Supprimer' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</dialog>
