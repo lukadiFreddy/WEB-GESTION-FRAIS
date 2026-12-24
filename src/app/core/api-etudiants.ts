@@ -29,7 +29,13 @@ export interface Identite {
 export interface Etudiant extends Identite {
   id: number;
   matricule: string;
-  inscriptions: { id: number; statut: Statut; annee: Annee; promotion: { code: string } }[];
+  inscriptions: {
+    id: number;
+    statut: Statut;
+    created_at: string;
+    annee: Annee;
+    promotion: { code: string };
+  }[];
 }
 
 export interface Paiement {
@@ -77,6 +83,10 @@ export interface Page<T> {
 export interface Criteres {
   q: string;
   promotion_id: string;
+  /** Statut et dates de l'inscription dans l'année active */
+  statut?: '' | Statut;
+  du?: string;
+  au?: string;
   page: number;
 }
 

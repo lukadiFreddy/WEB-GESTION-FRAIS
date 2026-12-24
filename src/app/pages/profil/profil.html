@@ -1,0 +1,138 @@
+<header class="entete-page">
+  <h1>Mon profil</h1>
+  <p>Votre photo, vos informations et votre mot de passe.</p>
+</header>
+
+<ng-template #retour let-zone>
+  @if (message(); as m) {
+    @if (m.zone === zone) {
+      <p [class]="m.erreur ? 'erreur' : 'info'" [attr.role]="m.erreur ? 'alert' : 'status'">
+        {{ m.texte }}
+      </p>
+    }
+  }
+</ng-template>
+
+<div class="colonnes">
+  <section class="carte resume">
+    <div class="avatar">
+      @if (auth.photo()) {
+        <img [src]="auth.photo()" alt="Votre photo" />
+      } @else {
+        <span aria-hidden="true">{{ auth.initiales() }}</span>
+      }
+    </div>
+    <h2>{{ auth.utilisateur()?.name }}</h2>
+    <p>{{ auth.utilisateur()?.email }}</p>
+    <div class="etats">
+      <span class="etat">Actif</span>
+      <span class="etat inactif">{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</span>
+    </div>
+
+    <input
+      #fichier
+      class="invisible"
+      type="file"
+      accept="image/*"
+      tabindex="-1"
+      aria-label="Photo du compte"
+      (change)="choisirPhoto(fichier.files?.[0]); fichier.value = ''"
+    />
+    <button type="button" [disabled]="enCours()" (click)="fichier.click()">
+      <app-icone nom="photo" />
+      {{ auth.photo() ? 'Changer la photo' : 'Ajouter une photo' }}
+    </button>
+    <ng-container [ngTemplateOutlet]="retour" [ngTemplateOutletContext]="{ $implicit: 'photo' }" />
+  </section>
+
+  <div class="pile">
+    <form class="carte" [formGroup]="informations" (ngSubmit)="enregistrer()" novalidate>
+      <h2><app-icone nom="profil" /> Informations</h2>
+      <div class="champs">
+        <div>
+          <label for="name">Nom complet</label>
+          <input id="name" formControlName="name" maxlength="100" autocomplete="name" />
+        </div>
+        <div>
+          <label for="email">E-mail de connexion</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email" />
+        </div>
+        @if (emailChange()) {
+          <div>
+            <label for="confirmation">Mot de passe actuel</label>
+            <input
+              id="confirmation"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Pour confirmer le nouvel e-mail"
+            />
+          </div>
+        }
+      </div>
+      <ng-container
+        [ngTemplateOutlet]="retour"
+        [ngTemplateOutletContext]="{ $implicit: 'informations' }"
+      />
+      <div class="actions">
+        <button class="valider" type="submit" [disabled]="enCours()">
+          <app-icone nom="enregistrer" />
+          Enregistrer
+        </button>
+      </div>
+    </form>
+
+    <form class="carte" [formGroup]="motDePasse" (ngSubmit)="changerMotDePasse()" novalidate>
+      <h2><app-icone nom="cle" /> Mot de passe</h2>
+      <div class="champs">
+        <div>
+          <label for="actuel">Mot de passe actuel</label>
+          <input
+            id="actuel"
+            type="password"
+            formControlName="actuel"
+            autocomplete="current-password"
+          />
+        </div>
+        <div>
+          <label for="nouveau">Nouveau mot de passe</label>
+          <input
+            id="nouveau"
+            type="password"
+            formControlName="password"
+            maxlength="72"
+            autocomplete="new-password"
+            placeholder="8 caractères au moins"
+          />
+        </div>
+        <div>
+          <label for="encore">Nouveau mot de passe, encore une fois</label>
+          <input
+            id="encore"
+            type="password"
+            formControlName="password_confirmation"
+            maxlength="72"
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+      <ng-container
+        [ngTemplateOutlet]="retour"
+        [ngTemplateOutletContext]="{ $implicit: 'motDePasse' }"
+      />
+      <div class="actions">
+        <button class="valider" type="submit" [disabled]="enCours()">
+          <app-icone nom="enregistrer" />
+          Modifier le mot de passe
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<dialog #fenetre aria-labelledby="titre-fenetre" (close)="aRecadrer.set(null)">
+  <h2 id="titre-fenetre">Cadrer la photo</h2>
+  @if (aRecadrer(); as image) {
+    <app-recadrage [photo]="image" (valide)="envoyerPhoto($event)" (annule)="fermer()" />
+  }
+</dialog>

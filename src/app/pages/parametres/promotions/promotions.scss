@@ -1,6 +1,6 @@
 // Sur ordinateur, la colonne prend juste la place des boutons, sur une seule ligne :
 // son titre reste au-dessus d'eux
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   .colonne-actions {
     width: 1%;
   }
@@ -12,7 +12,7 @@
 
 // Même largeur pour « Désactiver » et « Activer » : les boutons restent alignés
 td .actions button:nth-child(2) {
-  min-width: 8rem;
+  min-width: 9.5rem;
 }
 
 .code {

@@ -3,79 +3,122 @@
     <h1>Liste des étudiants</h1>
     <p>Rechercher un étudiant par son nom ou son matricule.</p>
   </div>
-  <button class="valider" type="button" routerLink="/etudiants/nouveau">Nouvel étudiant</button>
+  <button class="valider" type="button" routerLink="/etudiants/nouveau">
+    <app-icone nom="ajouter" /> Nouvel étudiant
+  </button>
 </header>
-
-<form class="filtres" [formGroup]="filtres" role="search">
-  <input
-    type="search"
-    formControlName="q"
-    aria-label="Rechercher un étudiant"
-    placeholder="Nom, postnom, prénom ou matricule"
-  />
-  <select formControlName="promotion_id" aria-label="Promotion">
-    <option value="">Toutes les promotions</option>
-    @for (promotion of promotions(); track promotion.id) {
-      <option [value]="promotion.id">{{ promotion.code }}</option>
-    }
-  </select>
-</form>
 
 @if (erreur()) {
   <p class="erreur" role="alert">{{ erreur() }}</p>
 }
 
-@if (page(); as p) {
-  <p class="total" role="status">{{ p.total }} {{ p.total > 1 ? 'étudiants' : 'étudiant' }}</p>
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Étudiants</h2>
+      <p role="status">
+        @if (page(); as p) {
+          {{ p.total }} {{ p.total > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
 
-  <table class="tableau">
-    <thead>
-      <tr>
-        <th>Étudiant</th>
-        <th>Promotion</th>
-        <th>Statut</th>
-        <th>Téléphone</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (etudiant of p.data; track etudiant.id) {
-        @let actuelle = inscription(etudiant);
-        <tr>
-          <td>
-            <a class="ouvrir" [routerLink]="['/etudiants/liste', etudiant.id]">
-              {{ etudiant.nom }} {{ etudiant.postnom }} {{ etudiant.prenom }}
-            </a>
-            <small>{{ etudiant.matricule }}</small>
-          </td>
-          <td data-titre="Promotion">
-            {{ actuelle?.promotion?.code }} <small>{{ actuelle?.annee?.libelle }}</small>
-          </td>
-          <td data-titre="Statut">{{ actuelle?.statut === 'nouveau' ? 'Nouveau' : 'Ancien' }}</td>
-          <td data-titre="Téléphone">{{ etudiant.telephone || 'Non renseigné' }}</td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="4">Aucun étudiant trouvé.</td>
-        </tr>
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher un étudiant"
+          placeholder="Nom ou matricule"
+        />
+      </div>
+      <select formControlName="promotion_id" aria-label="Promotion">
+        <option value="">Toutes les promotions</option>
+        @for (promotion of promotions(); track promotion.id) {
+          <option [value]="promotion.id">{{ promotion.code }}</option>
+        }
+      </select>
+      <select formControlName="statut" aria-label="Statut">
+        <option value="">Tous les statuts</option>
+        <option value="nouveau">Nouveaux</option>
+        <option value="ancien">Anciens</option>
+      </select>
+      <div class="periode">
+        <label>Du <input type="date" formControlName="du" /></label>
+        <label>Au <input type="date" formControlName="au" /></label>
+      </div>
+      @if (filtree()) {
+        <button class="annuler" type="button" (click)="filtres.reset()">
+          <app-icone nom="annuler" />
+          Effacer
+        </button>
       }
-    </tbody>
-  </table>
+    </form>
+  </header>
 
-  @if (p.last_page > 1) {
-    <nav class="pages" aria-label="Pages">
-      <button type="button" [disabled]="p.current_page === 1" (click)="allerA(p.current_page - 1)">
-        Précédent
-      </button>
-      <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
-      <button
-        type="button"
-        [disabled]="p.current_page === p.last_page"
-        (click)="allerA(p.current_page + 1)"
-      >
-        Suivant
-      </button>
-    </nav>
+  @if (page(); as p) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Promotion</th>
+          <th>Statut</th>
+          <th>Inscrit le</th>
+          <th>Téléphone</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (etudiant of p.data; track etudiant.id) {
+          @let actuelle = inscription(etudiant);
+          <tr>
+            <td>
+              <a class="ouvrir" [routerLink]="['/etudiants/liste', etudiant.id]">
+                {{ etudiant.nom }} {{ etudiant.postnom }} {{ etudiant.prenom }}
+              </a>
+              <small>{{ etudiant.matricule }}</small>
+            </td>
+            <td data-titre="Promotion">
+              {{ actuelle?.promotion?.code }} <small>{{ actuelle?.annee?.libelle }}</small>
+            </td>
+            <td data-titre="Statut">
+              <span class="etat" [class.inactif]="actuelle?.statut !== 'nouveau'">
+                {{ actuelle?.statut === 'nouveau' ? 'Nouveau' : 'Ancien' }}
+              </span>
+            </td>
+            <td data-titre="Inscrit le">{{ actuelle?.created_at | date: 'dd/MM/yyyy' }}</td>
+            <td data-titre="Téléphone">{{ etudiant.telephone || 'Non renseigné' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">Aucun étudiant trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (p.last_page > 1) {
+      <nav class="pages" aria-label="Pages">
+        <button
+          type="button"
+          [disabled]="p.current_page === 1"
+          (click)="allerA(p.current_page - 1)"
+        >
+          <app-icone nom="precedent" />
+          Précédent
+        </button>
+        <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+        <button
+          type="button"
+          [disabled]="p.current_page === p.last_page"
+          (click)="allerA(p.current_page + 1)"
+        >
+          Suivant
+          <app-icone nom="suivant" />
+        </button>
+      </nav>
+    }
   }
-} @else if (!erreur()) {
-  <p>Chargement…</p>
-}
+</section>

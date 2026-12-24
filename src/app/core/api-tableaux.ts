@@ -33,6 +33,24 @@ export interface TableauPaiements {
   }[];
 }
 
+interface LigneCarte {
+  id: number;
+  matricule: string;
+  nom: string;
+  promotion: string;
+}
+
+export interface TableauCartes {
+  annee: string;
+  total: number;
+  delivrees: number;
+  a_delivrer: number;
+  non_autorisees: number;
+  promotions: { code: string; delivrees: number; total: number }[];
+  attente: LigneCarte[];
+  dernieres: (LigneCarte & { date: string })[];
+}
+
 /** Les chiffres des tableaux de bord. */
 @Service()
 export class ApiTableaux {
@@ -45,5 +63,9 @@ export class ApiTableaux {
 
   paiements(): Observable<TableauPaiements> {
     return this.http.get<TableauPaiements>(`${this.url}/paiements`);
+  }
+
+  cartes(): Observable<TableauCartes> {
+    return this.http.get<TableauCartes>(`${this.url}/cartes`);
   }
 }

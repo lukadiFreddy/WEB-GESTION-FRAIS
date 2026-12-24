@@ -1,12 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ApiPromotions, Montants, Promotion } from '../../../core/api-promotions';
 import { messageErreur } from '../../../core/erreur';
+import { Chiffres } from '../../../partage/chiffres/chiffres';
+import { Icone } from '../../../partage/icone/icone';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [Chiffres, Icone, ReactiveFormsModule],
   selector: 'app-promotions',
   styleUrl: './promotions.scss',
   templateUrl: './promotions.html',
@@ -17,6 +20,18 @@ export class Promotions {
   private readonly fenetre = viewChild.required<ElementRef<HTMLDialogElement>>('fenetre');
 
   protected readonly promotions = signal<Promotion[] | null>(null);
+  protected readonly filtres = this.fb.group({ q: '', etat: '' as '' | 'active' | 'inactive' });
+  private readonly recherche = toSignal(this.filtres.valueChanges);
+  /** La liste est courte : on la filtre ici, sans redemander à l'API. */
+  protected readonly visibles = computed(() => {
+    const { q = '', etat = '' } = this.recherche() ?? {};
+    const mot = q.trim().toLowerCase();
+    return this.promotions()?.filter(
+      (p) =>
+        `${p.code} ${p.nom ?? ''}`.toLowerCase().includes(mot) &&
+        (!etat || p.active === (etat === 'active')),
+    );
+  });
   protected readonly choisie = signal<Promotion | null>(null); // null : on crée une promotion
   protected readonly suppression = signal(false);
   /** Une promotion qui a des étudiants ne se supprime pas : on propose de la désactiver. */

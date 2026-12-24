@@ -1,16 +1,25 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  computed,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, Subscription, catchError, debounceTime, switchMap } from 'rxjs';
 import { ApiPaiements, CriteresPaiements, PaiementDetaille } from '../../../core/api-paiements';
 import { Auth } from '../../../core/auth';
 import { messageErreur } from '../../../core/erreur';
+import { Icone } from '../../../partage/icone/icone';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, Icone, ReactiveFormsModule, RouterLink],
   selector: 'app-historique',
   styleUrl: './historique.scss',
   templateUrl: './historique.html',
@@ -19,6 +28,8 @@ export class Historique {
   private readonly api = inject(ApiPaiements);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly fenetre = viewChild.required<ElementRef<HTMLDialogElement>>('fenetre');
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private chargementPhoto?: Subscription;
 
   protected readonly estAdmin = inject(Auth).estAdmin;
@@ -36,7 +47,8 @@ export class Historique {
   });
 
   protected readonly filtres = this.fb.group({
-    q: '',
+    // Recherche déjà remplie quand on vient de la fiche d'un étudiant : ?q=matricule
+    q: this.route.snapshot.queryParamMap.get('q') ?? '',
     etat: '' as CriteresPaiements['etat'],
     du: '',
     au: '',
@@ -44,6 +56,10 @@ export class Historique {
   private readonly criteres = signal<CriteresPaiements>({
     ...this.filtres.getRawValue(),
     page: 1,
+  });
+  protected readonly filtree = computed(() => {
+    const { page, ...filtres } = this.criteres();
+    return Object.values(filtres).some(Boolean);
   });
 
   // switchMap : seule la dernière recherche compte, même si une ancienne répond après
@@ -68,6 +84,11 @@ export class Historique {
       this.criteres.set({ ...this.filtres.getRawValue(), page: 1 });
     });
     inject(DestroyRef).onDestroy(() => this.viderPhoto());
+  }
+
+  protected effacer(): void {
+    this.filtres.setValue({ q: '', etat: '', du: '', au: '' });
+    this.router.navigate([], { replaceUrl: true }); // enlève aussi ?q= de l'adresse
   }
 
   protected allerA(page: number): void {

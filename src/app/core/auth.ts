@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Service, computed, inject, signal } from '@angular/core';
+import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -10,6 +10,7 @@ export interface Utilisateur {
   email: string;
   role: 'admin' | 'agent';
   actif: boolean;
+  photo?: string | null;
 }
 
 interface Session {
@@ -28,15 +29,67 @@ export class Auth {
   readonly utilisateur = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.token ?? null);
   readonly estAdmin = computed(() => this.utilisateur()?.role === 'admin');
+  readonly initiales = computed(() =>
+    (this.utilisateur()?.name ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((mot) => mot[0].toUpperCase())
+      .join(''),
+  );
+
+  /** Adresse de la photo du compte, vide s'il n'y en a pas. */
+  readonly photo = signal('');
+  private readonly fichierPhoto = computed(() => this.utilisateur()?.photo ?? null);
+
+  constructor() {
+    // La photo est protégée : on la charge avec le jeton, à la connexion et à chaque changement
+    effect((nettoyer) => {
+      const requete = this.fichierPhoto()
+        ? untracked(() =>
+            this.http
+              .get(`${environment.apiUrl}/profil/photo`, { responseType: 'blob' })
+              .subscribe({ next: (b) => this.photo.set(URL.createObjectURL(b)), error: () => {} }),
+          )
+        : null;
+      nettoyer(() => {
+        requete?.unsubscribe();
+        URL.revokeObjectURL(untracked(this.photo));
+        this.photo.set('');
+      });
+    });
+  }
 
   connexion(email: string, password: string): Observable<Session> {
-    return this.http.post<Session>(`${environment.apiUrl}/login`, { email, password }).pipe(
-      tap((session) => {
-        // sessionStorage : la session se ferme avec l'onglet, plus sûr sur un poste partagé
-        sessionStorage.setItem(CLE, JSON.stringify(session));
-        this.session.set(session);
-      }),
-    );
+    return this.http
+      .post<Session>(`${environment.apiUrl}/login`, { email, password })
+      .pipe(tap((session) => this.garder(session)));
+  }
+
+  modifierProfil(profil: {
+    name: string;
+    email: string;
+    password: string;
+  }): Observable<Utilisateur> {
+    return this.http
+      .put<Utilisateur>(`${environment.apiUrl}/profil`, profil)
+      .pipe(tap((user) => this.mettreAJour(user)));
+  }
+
+  changerMotDePasse(valeurs: {
+    actuel: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<unknown> {
+    return this.http.put(`${environment.apiUrl}/profil/mot-de-passe`, valeurs);
+  }
+
+  envoyerPhoto(photo: Blob): Observable<Utilisateur> {
+    const donnees = new FormData();
+    donnees.append('photo', photo, 'photo.jpg');
+    return this.http
+      .post<Utilisateur>(`${environment.apiUrl}/profil/photo`, donnees)
+      .pipe(tap((user) => this.mettreAJour(user)));
   }
 
   deconnexion(): void {
@@ -49,6 +102,19 @@ export class Auth {
     sessionStorage.removeItem(CLE);
     this.session.set(null);
     this.router.navigateByUrl('/connexion');
+  }
+
+  private mettreAJour(user: Utilisateur): void {
+    const token = this.token();
+    if (token) {
+      this.garder({ token, user });
+    }
+  }
+
+  private garder(session: Session): void {
+    // sessionStorage : la session se ferme avec l'onglet, plus sûr sur un poste partagé
+    sessionStorage.setItem(CLE, JSON.stringify(session));
+    this.session.set(session);
   }
 
   private lire(): Session | null {

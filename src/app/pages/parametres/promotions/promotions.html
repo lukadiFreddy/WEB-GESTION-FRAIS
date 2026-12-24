@@ -3,7 +3,9 @@
     <h1>Promotions</h1>
     <p>Créer, modifier, désactiver ou supprimer une promotion.</p>
   </div>
-  <button class="valider" type="button" (click)="ouvrir(null)">Nouvelle promotion</button>
+  <button class="valider" type="button" (click)="ouvrir(null)">
+    <app-icone nom="ajouter" /> Nouvelle promotion
+  </button>
 </header>
 
 <p class="info" role="status">{{ info() }}</p>
@@ -11,51 +13,90 @@
   <p class="erreur" role="alert">{{ erreurPage() }}</p>
 }
 
-@if (promotions(); as liste) {
-  <table class="tableau">
-    <thead>
-      <tr>
-        <th>Promotion</th>
-        <th>Inscriptions</th>
-        <th>État</th>
-        <th class="colonne-actions">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (promotion of liste; track promotion.id) {
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Promotions</h2>
+      <p role="status">
+        @if (visibles(); as liste) {
+          {{ liste.length }} {{ liste.length > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher une promotion"
+          placeholder="Code ou nom"
+        />
+      </div>
+      <select formControlName="etat" aria-label="État">
+        <option value="">Tous les états</option>
+        <option value="active">Actives</option>
+        <option value="inactive">Désactivées</option>
+      </select>
+    </form>
+  </header>
+
+  @if (visibles(); as liste) {
+    <table class="tableau">
+      <thead>
         <tr>
-          <td>
-            <strong>{{ promotion.code }}</strong>
-            <small>{{ promotion.nom }}</small>
-          </td>
-          <td data-titre="Inscriptions">{{ promotion.inscriptions_count }}</td>
-          <td data-titre="État">
-            <span class="etat" [class.inactif]="!promotion.active">
-              {{ promotion.active ? 'Active' : 'Désactivée' }}
-            </span>
-          </td>
-          <td>
-            <div class="actions">
-              <button type="button" (click)="ouvrir(promotion)">Modifier</button>
-              <button type="button" [disabled]="enCours()" (click)="basculer(promotion)">
-                {{ promotion.active ? 'Désactiver' : 'Activer' }}
-              </button>
-              <button class="rouge" type="button" (click)="confirmerSuppression(promotion)">
-                Supprimer
-              </button>
-            </div>
-          </td>
+          <th>Promotion</th>
+          <th>Inscriptions</th>
+          <th>État</th>
+          <th class="colonne-actions">Actions</th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="4">Aucune promotion. Créez la première.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-} @else if (!erreurPage()) {
-  <p>Chargement…</p>
-}
+      </thead>
+      <tbody>
+        @for (promotion of liste; track promotion.id) {
+          <tr>
+            <td>
+              <strong>{{ promotion.code }}</strong>
+              <small>{{ promotion.nom }}</small>
+            </td>
+            <td data-titre="Inscriptions">{{ promotion.inscriptions_count }}</td>
+            <td data-titre="État">
+              <span class="etat" [class.inactif]="!promotion.active">
+                {{ promotion.active ? 'Active' : 'Désactivée' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="ouvrir(promotion)">
+                  <app-icone nom="modifier" /> Modifier
+                </button>
+                <button type="button" [disabled]="enCours()" (click)="basculer(promotion)">
+                  <app-icone nom="desactiver" />
+                  {{ promotion.active ? 'Désactiver' : 'Activer' }}
+                </button>
+                <button class="rouge" type="button" (click)="confirmerSuppression(promotion)">
+                  <app-icone nom="supprimer" />
+                  Supprimer
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              {{
+                promotions()?.length
+                  ? 'Aucune promotion trouvée.'
+                  : 'Aucune promotion. Créez la première.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
 
 <dialog #fenetre aria-labelledby="titre-fenetre">
   <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
@@ -101,6 +142,7 @@
           <div>
             <label [for]="poste.cle">{{ poste.titre }}</label>
             <input
+              appChiffres
               type="number"
               min="0"
               step="0.01"
@@ -124,13 +166,20 @@
     }
 
     <div class="actions">
-      <button type="button" (click)="fermer()">{{ bloquee() ? 'Fermer' : 'Annuler' }}</button>
+      <button class="annuler" type="button" (click)="fermer()">
+        <app-icone nom="annuler" />
+        {{ bloquee() ? 'Fermer' : 'Annuler' }}
+      </button>
       @if (!bloquee()) {
         <button type="submit" [class]="suppression() ? 'danger' : 'valider'" [disabled]="enCours()">
+          <app-icone [nom]="suppression() ? 'supprimer' : 'enregistrer'" />
           {{ suppression() ? 'Supprimer' : 'Enregistrer' }}
         </button>
       } @else if (choisie()?.active) {
-        <button class="valider" type="submit" [disabled]="enCours()">Désactiver</button>
+        <button class="valider" type="submit" [disabled]="enCours()">
+          <app-icone nom="desactiver" />
+          Désactiver
+        </button>
       }
     </div>
   </form>

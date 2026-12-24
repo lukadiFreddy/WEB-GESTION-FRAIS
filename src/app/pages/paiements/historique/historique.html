@@ -3,113 +3,137 @@
     <h1>Historique</h1>
     <p>Retrouver un paiement et son bordereau.</p>
   </div>
-  <button class="valider" type="button" routerLink="/paiements/nouveau">Nouveau paiement</button>
+  <button class="valider" type="button" routerLink="/paiements/nouveau">
+    <app-icone nom="ajouter" /> Nouveau paiement
+  </button>
 </header>
-
-<form class="filtres" [formGroup]="filtres" role="search">
-  <div>
-    <label for="q">Recherche</label>
-    <input id="q" type="search" formControlName="q" placeholder="Bordereau, nom ou matricule" />
-  </div>
-  <div>
-    <label for="etat">État</label>
-    <select id="etat" formControlName="etat">
-      <option value="">Tous</option>
-      <option value="valide">Valides</option>
-      <option value="annule">Annulés</option>
-    </select>
-  </div>
-  <div>
-    <label for="du">Du</label>
-    <input id="du" type="date" formControlName="du" />
-  </div>
-  <div>
-    <label for="au">Au</label>
-    <input id="au" type="date" formControlName="au" />
-  </div>
-</form>
 
 <p class="info" role="status">{{ info() }}</p>
 @if (erreurPage()) {
   <p class="erreur" role="alert">{{ erreurPage() }}</p>
 }
 
-@if (page(); as p) {
-  <p class="total" role="status">
-    {{ p.total }} {{ p.total > 1 ? 'paiements' : 'paiement' }},
-    <strong>{{ p.recu | number: '1.0-2' }} $ reçus</strong>
-  </p>
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Paiements</h2>
+      <p role="status">
+        @if (page(); as p) {
+          {{ p.total }} {{ p.total > 1 ? 'résultats' : 'résultat' }},
+          <strong class="montant">{{ p.recu | number: '1.0-2' }} $</strong> reçus
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
 
-  <table class="tableau">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Étudiant</th>
-        <th>Bordereau</th>
-        <th>Montant</th>
-        <th>État</th>
-        <th class="colonne-actions">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (paiement of p.data; track paiement.id) {
-        <tr>
-          <td data-titre="Date">{{ paiement.date_operation | date: 'dd/MM/yyyy' }}</td>
-          <td>
-            <a [routerLink]="['/etudiants/liste', paiement.etudiant.id]">{{ nom(paiement) }}</a>
-            <small>{{ paiement.etudiant.matricule }}</small>
-          </td>
-          <td data-titre="Bordereau">{{ paiement.numero_bordereau }}</td>
-          <td data-titre="Montant" class="montant" [class.barre]="paiement.annule_le">
-            {{ +paiement.montant }} $
-          </td>
-          <td data-titre="État">
-            <span class="etat" [class.refus]="paiement.annule_le">
-              {{ paiement.annule_le ? 'Annulé' : 'Valide' }}
-            </span>
-          </td>
-          <td>
-            <div class="actions">
-              <button type="button" (click)="voir(paiement)">Voir</button>
-              @if (estAdmin()) {
-                <button
-                  class="rouge"
-                  type="button"
-                  [disabled]="paiement.annule_le"
-                  (click)="demanderAnnulation(paiement)"
-                >
-                  Annuler
-                </button>
-              }
-            </div>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="6">Aucun paiement trouvé.</td>
-        </tr>
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher un paiement"
+          placeholder="Bordereau, nom, matricule"
+        />
+      </div>
+      <select formControlName="etat" aria-label="État">
+        <option value="">Tous les états</option>
+        <option value="valide">Valides</option>
+        <option value="annule">Annulés</option>
+      </select>
+      <div class="periode">
+        <label>Du <input type="date" formControlName="du" /></label>
+        <label>Au <input type="date" formControlName="au" /></label>
+      </div>
+      @if (filtree()) {
+        <button class="annuler" type="button" (click)="effacer()">
+          <app-icone nom="annuler" />
+          Effacer
+        </button>
       }
-    </tbody>
-  </table>
+    </form>
+  </header>
 
-  @if (p.last_page > 1) {
-    <nav class="pages" aria-label="Pages">
-      <button type="button" [disabled]="p.current_page === 1" (click)="allerA(p.current_page - 1)">
-        Précédent
-      </button>
-      <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
-      <button
-        type="button"
-        [disabled]="p.current_page === p.last_page"
-        (click)="allerA(p.current_page + 1)"
-      >
-        Suivant
-      </button>
-    </nav>
+  @if (page(); as p) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Étudiant</th>
+          <th>Bordereau</th>
+          <th>Montant</th>
+          <th>État</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (paiement of p.data; track paiement.id) {
+          <tr>
+            <td data-titre="Date">{{ paiement.date_operation | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              <a [routerLink]="['/etudiants/liste', paiement.etudiant.id]">{{ nom(paiement) }}</a>
+              <small>{{ paiement.etudiant.matricule }}</small>
+            </td>
+            <td data-titre="Bordereau">{{ paiement.numero_bordereau }}</td>
+            <td data-titre="Montant" class="montant" [class.barre]="paiement.annule_le">
+              {{ +paiement.montant | number: '1.0-2' }} $
+            </td>
+            <td data-titre="État">
+              <span class="etat" [class.refus]="paiement.annule_le">
+                {{ paiement.annule_le ? 'Annulé' : 'Valide' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="voir(paiement)">
+                  <app-icone nom="voir" /> Voir
+                </button>
+                @if (estAdmin()) {
+                  <button
+                    class="rouge"
+                    type="button"
+                    [disabled]="paiement.annule_le"
+                    (click)="demanderAnnulation(paiement)"
+                  >
+                    <app-icone nom="annuler" />
+                    Annuler
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">Aucun paiement trouvé.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (p.last_page > 1) {
+      <nav class="pages" aria-label="Pages">
+        <button
+          type="button"
+          [disabled]="p.current_page === 1"
+          (click)="allerA(p.current_page - 1)"
+        >
+          <app-icone nom="precedent" />
+          Précédent
+        </button>
+        <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+        <button
+          type="button"
+          [disabled]="p.current_page === p.last_page"
+          (click)="allerA(p.current_page + 1)"
+        >
+          Suivant
+          <app-icone nom="suivant" />
+        </button>
+      </nav>
+    }
   }
-} @else if (!erreurPage()) {
-  <p>Chargement…</p>
-}
+</section>
 
 <dialog #fenetre aria-labelledby="titre-fenetre" (close)="viderPhoto()">
   @if (choisi(); as c) {
@@ -132,8 +156,10 @@
           <p class="erreur" role="alert">{{ erreur() }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="fermer()">Fermer</button>
-          <button class="danger" type="submit" [disabled]="enCours()">Annuler le paiement</button>
+          <button class="annuler" type="button" (click)="fermer()">Fermer</button>
+          <button class="danger" type="submit" [disabled]="enCours()">
+            <app-icone nom="annuler" /> Annuler le paiement
+          </button>
         </div>
       </form>
     } @else {

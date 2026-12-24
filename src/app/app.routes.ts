@@ -68,9 +68,18 @@ export const routes: Routes = [
           import('./pages/paiements/historique/historique').then((m) => m.Historique),
       },
       {
+        path: 'cartes/tableau-de-bord',
+        loadComponent: () =>
+          import('./pages/cartes/bord-cartes/bord-cartes').then((m) => m.BordCartes),
+      },
+      {
         path: 'cartes/delivrer',
         loadComponent: () =>
           import('./pages/cartes/delivrer-carte/delivrer-carte').then((m) => m.DelivrerCarte),
+      },
+      {
+        path: 'profil',
+        loadComponent: () => import('./pages/profil/profil').then((m) => m.Profil),
       },
       {
         path: 'verrou',

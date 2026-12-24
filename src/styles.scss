@@ -2,13 +2,23 @@
 
 :root {
   --blanc: #fff;
-  --noir: #111;
-  --gris: #595959;
-  --bordure: #8c8c8c;
-  --trait: #e2e2e2;
-  --survol: #f4f4f4;
-  --vert: #14532d;
-  --rouge: #a51616;
+  --noir: #111827;
+  --fond: #f3f4f6;
+  --gris: #5b6472;
+  --bordure: #a3a9b3;
+  --trait: #e5e7eb;
+  --survol: #f1f2f4;
+  --vert: #15803d;
+  --vert-clair: #ecfdf3;
+  --rouge: #dc2626;
+  --rouge-clair: #fef2f2;
+  --rayon: 8px;
+  --ombre: 0 8px 24px rgb(17 24 39 / 5%);
+}
+
+// Toutes les tailles en rem suivent cette ligne : 14 px au lieu de 16
+html {
+  font-size: 87.5%;
 }
 
 *,
@@ -27,7 +37,7 @@ main {
 
 body {
   margin: 0;
-  background: var(--blanc);
+  background: var(--fond);
   color: var(--noir);
   font-family: 'League Spartan Variable', 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
@@ -40,10 +50,10 @@ label {
 input,
 select,
 button {
-  min-height: 3rem;
-  padding: 0.6rem 1rem 0.4rem; // cette police est placée un peu haut : on la recentre
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem 0.4rem; // cette police est placée un peu haut : on la recentre
   border: 1px solid var(--bordure);
-  border-radius: 0.75rem;
+  border-radius: var(--rayon);
   background: var(--blanc);
   color: inherit;
   font: inherit;
@@ -52,7 +62,7 @@ button {
 // Champ sélectionné : un léger effet gris
 input:focus,
 select:focus {
-  outline: 3px solid rgb(0 0 0 / 5%);
+  outline: 3px solid rgb(17 24 39 / 8%);
 }
 
 input.ng-invalid.ng-touched,
@@ -65,8 +75,15 @@ select.ng-invalid.ng-touched {
   opacity: 1;
 }
 
+// Bouton normal (secondaire) : noir
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   border-color: var(--noir);
+  background: var(--noir);
+  color: var(--blanc);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -74,32 +91,55 @@ button {
     border-color 0.3s;
 
   &:hover:not(:disabled) {
-    background: var(--survol);
+    background: #1d2636;
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: default;
   }
 
-  // Vert foncé : enregistrer, valider
+  // Vert : enregistrer, valider
   &.valider {
     border-color: var(--vert);
     background: var(--vert);
-    color: var(--blanc);
+
+    &:hover:not(:disabled) {
+      background: #137538;
+    }
   }
 
-  // Rouge : annuler un paiement, désactiver, supprimer
+  // Rouge : confirmer une suppression ou une annulation
   &.danger {
     border-color: var(--rouge);
     background: var(--rouge);
-    color: var(--blanc);
+
+    &:hover:not(:disabled) {
+      background: #d02323;
+    }
   }
 
-  &.valider:hover:not(:disabled),
-  &.danger:hover:not(:disabled) {
-    border-color: var(--noir);
-    background: var(--noir);
+  // Rouge léger : annuler, désactiver, supprimer dans une liste
+  &.annuler,
+  &.rouge {
+    border-color: var(--rouge);
+    background: var(--blanc);
+    color: var(--rouge);
+
+    &:hover:not(:disabled) {
+      background: var(--rouge-clair);
+    }
+  }
+
+  // Sans fond : icônes, listes à choisir
+  &.simple {
+    border-color: var(--trait);
+    background: var(--blanc);
+    color: var(--noir);
+
+    &:hover:not(:disabled) {
+      background: var(--survol);
+    }
   }
 }
 
@@ -108,6 +148,7 @@ button {
   outline-offset: 2px;
 }
 
+// En-tête et blocs communs à toutes les pages
 .entete-page {
   // Reste en haut pendant que le contenu défile
   position: sticky;
@@ -115,12 +156,24 @@ button {
   top: 0;
   margin-bottom: 0.75rem;
   padding: 1.75rem 0 1rem;
-  background: var(--blanc);
+  background: var(--fond);
   box-shadow:
-    -2rem 0 var(--blanc),
-    2rem 0 var(--blanc);
+    -2rem 0 var(--fond),
+    2rem 0 var(--fond);
 
-    // Titre à gauche, bouton principal à droite
+  // Petit trait de couleur sous le titre
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0.35rem;
+    left: 0;
+    width: 4rem;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #138c3f, #9fa4c8);
+  }
+
+  // Titre à gauche, bouton principal à droite
   &:has(button) {
     display: flex;
     flex-wrap: wrap;
@@ -131,7 +184,7 @@ button {
 
   h1 {
     margin: 0;
-    font-size: 2rem;
+    font-size: 1.9rem;
     font-weight: 800;
     line-height: 1.2;
     text-transform: uppercase;
@@ -146,9 +199,9 @@ button {
 .carte {
   padding: 1.5rem;
   border: 1px solid var(--trait);
-  border-radius: 1rem;
+  border-radius: var(--rayon);
   background: var(--blanc);
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 4%);
+  box-shadow: var(--ombre);
 
   h2 {
     margin: 0;
@@ -189,9 +242,10 @@ button {
 .tableau {
   width: 100%;
   border: 1px solid var(--trait);
-  border-radius: 1rem;
+  border-radius: var(--rayon);
   border-spacing: 0;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 4%);
+  background: var(--blanc);
+  box-shadow: var(--ombre);
 
   th,
   td {
@@ -200,9 +254,20 @@ button {
   }
 
   th {
-    color: var(--gris);
-    font-size: 0.9rem;
-    font-weight: 600;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    &:first-child {
+      border-top-left-radius: var(--rayon);
+    }
+
+    &:last-child {
+      border-top-right-radius: var(--rayon);
+    }
   }
 
   td {
@@ -217,7 +282,11 @@ button {
     }
 
     &:last-child td:first-child {
-      border-bottom-left-radius: 1rem;
+      border-bottom-left-radius: var(--rayon);
+    }
+
+    &:last-child td:last-child {
+      border-bottom-right-radius: var(--rayon);
     }
   }
 
@@ -230,11 +299,6 @@ button {
   button {
     min-height: 2.5rem;
     padding: 0.35rem 0.9rem 0.2rem;
-    border-color: var(--trait);
-
-    &.rouge {
-      color: var(--rouge);
-    }
   }
 }
 
@@ -245,12 +309,40 @@ button {
   gap: 0.5rem;
 }
 
+// Statut en pastille : vert, gris ou rouge
 .etat {
-  color: var(--vert);
-  font-weight: 600;
+  display: inline-block;
+  padding: 0.25rem 0.75rem 0.1rem;
+  border: 1px solid #86efac;
+  border-radius: 1rem;
+  background: var(--vert-clair);
+  color: #166534;
+  font-size: 0.9rem;
+  font-weight: 700;
 
   &.inactif {
-    color: var(--gris);
+    border-color: #d1d5db;
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  &.refus {
+    border-color: #fca5a5;
+    background: var(--rouge-clair);
+    color: #b91c1c;
+  }
+}
+
+// Résultats d'une recherche : des lignes à choisir, pas des boutons noirs
+.suggestions button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  background: var(--blanc);
+  color: var(--noir);
+
+  &:hover:not(:disabled) {
+    background: var(--survol);
   }
 }
 
@@ -260,16 +352,16 @@ dialog {
   max-height: calc(100dvh - 2rem);
   padding: 1.75rem;
   border: 0;
-  border-radius: 1.25rem;
+  border-radius: var(--rayon);
   color: inherit;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 18%);
+  box-shadow: 0 1.5rem 4rem rgb(17 24 39 / 18%);
 
   &[open] {
     animation: ouverture 0.25s ease-out;
   }
 
   &::backdrop {
-    background: rgb(0 0 0 / 25%);
+    background: rgb(17 24 39 / 40%);
   }
 
   h2 {
@@ -291,6 +383,17 @@ dialog {
 
   .actions {
     margin-top: 1.75rem;
+
+    // Dans une fenêtre, le premier bouton sert toujours à annuler
+    > button[type='button']:first-child:not(:only-child) {
+      border-color: var(--rouge);
+      background: var(--blanc);
+      color: var(--rouge);
+
+      &:hover {
+        background: var(--rouge-clair);
+      }
+    }
   }
 }
 
@@ -301,8 +404,111 @@ dialog {
   }
 }
 
+// Carte qui contient un tableau : titre, recherche et filtres au-dessus des lignes
+.liste {
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  // Les filtres sont rangés à droite, sur une seule ligne si l'écran est assez large
+  .filtres {
+    flex: 1 1 32rem;
+    justify-content: flex-end;
+  }
+
+  .tableau {
+    box-shadow: none;
+  }
+}
+
+.filtres,
+.periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.recherche {
+  position: relative;
+  flex: 0 1 17rem;
+
+  app-icone {
+    position: absolute;
+    top: 50%;
+    left: 0.8rem;
+    color: var(--gris);
+    transform: translateY(-50%);
+  }
+
+  input {
+    width: 100%;
+    padding-left: 2.6rem;
+  }
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+// Tous les chiffres ont la même largeur : les montants s'alignent
+.montant {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Icône qui tourne pendant un chargement
+.tourne {
+  animation: tour 0.6s linear infinite;
+}
+
+@keyframes tour {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Sur téléphone, chaque ligne du tableau devient un bloc
 @media (max-width: 48rem) {
+  // En dessous de 16 px, l'iPhone agrandit la page quand on touche un champ
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  .filtres > * {
+    flex: 1 1 100%;
+  }
+
+  .liste .filtres {
+    flex-basis: 100%;
+  }
+
+  .filtres label {
+    flex: 1 1 40%;
+
+    input {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
   .tableau {
     &,
     tbody,

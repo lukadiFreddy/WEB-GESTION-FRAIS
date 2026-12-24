@@ -13,6 +13,7 @@ main {
   width: 5.5rem;
   height: 7.6rem;
   background: url('/logo-isipa.jpg') left center / contain no-repeat;
+  mix-blend-mode: multiply; // le blanc de l'image se fond dans le gris de la page
 }
 
 h1 {
@@ -36,8 +37,9 @@ form {
   flex-direction: column;
   padding: 2rem;
   border: 1px solid var(--trait);
-  border-radius: 0.5rem;
-  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 10%);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  box-shadow: 0 1.25rem 3rem rgb(17 24 39 / 8%);
 }
 
 h2 {
@@ -85,12 +87,15 @@ svg {
 .oeil {
   position: absolute;
   inset: 0 0 0 auto;
-  display: grid;
-  place-items: center;
   width: 3rem;
   padding: 0;
   border: 0;
   background: none;
+  color: var(--noir);
+
+  &:hover:not(:disabled) {
+    background: none;
+  }
 }
 
 .erreur {
@@ -116,7 +121,7 @@ svg {
   }
 
   h1 {
-    margin-bottom: 0;
+    margin: 1rem 0 0;
   }
 
   .texte {

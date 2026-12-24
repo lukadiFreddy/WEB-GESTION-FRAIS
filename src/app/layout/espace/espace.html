@@ -1,6 +1,6 @@
 <header class="barre">
   <button
-    class="bascule"
+    class="simple bascule"
     type="button"
     aria-label="Afficher ou masquer le menu"
     aria-controls="menu"
@@ -18,20 +18,62 @@
     <span class="nom">GESTION-FRAIS <small>ISIPA</small></span>
   </a>
 
+  <div class="outils">
+    <button
+      class="simple"
+      type="button"
+      aria-label="Actualiser la page"
+      title="Actualiser la page"
+      (click)="actualiser()"
+    >
+      <app-icone nom="actualiser" [class.tourne]="!pageVisible()" />
+      <span class="texte">Actualiser</span>
+    </button>
+    <button
+      class="simple ecran"
+      type="button"
+      aria-label="Plein écran"
+      title="Plein écran"
+      (click)="pleinEcran()"
+    >
+      <app-icone nom="ecran" />
+    </button>
+  </div>
+
   <div class="compte">
-    <button type="button" [attr.aria-expanded]="compteOuvert()" (click)="compteOuvert.set(!compteOuvert())">
-      <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
+    <button
+      class="simple"
+      type="button"
+      [attr.aria-expanded]="compteOuvert()"
+      (click)="compteOuvert.set(!compteOuvert())"
+    >
+      <span class="avatar" aria-hidden="true">
+        @if (auth.photo()) {
+          <img [src]="auth.photo()" alt="" />
+        } @else {
+          {{ auth.initiales() }}
+        }
+      </span>
       <span class="identite">
         {{ auth.utilisateur()?.name }}
         <small>{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</small>
       </span>
-      <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      <app-icone class="fleche" nom="chevron" />
     </button>
 
     @if (compteOuvert()) {
       <div class="options">
+        <strong>{{ auth.utilisateur()?.name }}</strong>
         <p>{{ auth.utilisateur()?.email }}</p>
-        <button type="button" (click)="auth.deconnexion()">Se déconnecter</button>
+        <span class="etat inactif">{{ auth.estAdmin() ? 'Administrateur' : 'Agent' }}</span>
+        <a routerLink="/profil">
+          <app-icone nom="profil" />
+          Mon profil
+        </a>
+        <button type="button" (click)="auth.deconnexion()">
+          <app-icone nom="deconnexion" />
+          Déconnexion
+        </button>
       </div>
     }
   </div>
@@ -48,10 +90,14 @@
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="module.icone" /></svg>
         {{ module.titre }}
-        <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        <app-icone class="fleche" nom="chevron" />
       </button>
 
-      <div class="volet" [class.ouvert]="ouverts().has(module.chemin)" [inert]="!ouverts().has(module.chemin)">
+      <div
+        class="volet"
+        [class.ouvert]="ouverts().has(module.chemin)"
+        [inert]="!ouverts().has(module.chemin)"
+      >
         <ul>
           @for (lien of module.liens; track lien.chemin) {
             <li>
@@ -71,6 +117,8 @@
   <div class="voile" (click)="fermerTout()"></div>
 
   <main>
-    <router-outlet />
+    @if (pageVisible()) {
+      <router-outlet />
+    }
   </main>
 </div>

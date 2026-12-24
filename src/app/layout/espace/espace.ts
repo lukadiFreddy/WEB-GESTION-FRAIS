@@ -4,12 +4,13 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { MENU } from '../../core/menu';
+import { Icone } from '../../partage/icone/icone';
 
 const PETIT_ECRAN = '(max-width: 60rem)';
 
 /** Cadre de l'application : barre du haut, menu à gauche, page au centre. */
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Icone, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-espace',
   styleUrl: './espace.scss',
   templateUrl: './espace.html',
@@ -20,19 +21,12 @@ export class Espace {
   protected readonly auth = inject(Auth);
 
   protected readonly menuVisible = signal(!matchMedia(PETIT_ECRAN).matches);
+  protected readonly pageVisible = signal(true);
   protected readonly compteOuvert = signal(false);
   protected readonly ouverts = signal<ReadonlySet<string>>(new Set());
 
   protected readonly modules = computed(() =>
     MENU.filter((module) => !module.adminSeulement || this.auth.estAdmin()),
-  );
-  protected readonly initiales = computed(() =>
-    (this.auth.utilisateur()?.name ?? '')
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((mot) => mot[0].toUpperCase())
-      .join(''),
   );
 
   constructor() {
@@ -45,6 +39,7 @@ export class Espace {
       .subscribe(() => {
         this.ouvrirModuleActuel();
         this.fermerTout();
+        document.querySelector('main')?.scrollTo(0, 0); // chaque page s'ouvre en haut
       });
   }
 
@@ -56,6 +51,20 @@ export class Espace {
       }
       return suite;
     });
+  }
+
+  /** Recharge les données de la page ouverte, sans recharger toute l'application. */
+  protected actualiser(): void {
+    this.pageVisible.set(false);
+    setTimeout(() => this.pageVisible.set(true), 400);
+  }
+
+  protected pleinEcran(): void {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen?.();
+    }
   }
 
   /** Ferme le menu du compte et, sur téléphone, le menu qui recouvre la page. */
