@@ -91,6 +91,19 @@ export const MENU: Module[] = [
     ],
   },
   {
+    titre: 'Historique',
+    chemin: 'historique',
+    icone: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4.5l3 2',
+    liens: [
+      {
+        titre: 'Toutes les opérations',
+        chemin: 'operations',
+        description: 'Qui a fait quoi, et quand, dans toute l’application.',
+        permission: 'historique.voir',
+      },
+    ],
+  },
+  {
     titre: 'Paramètres',
     chemin: 'parametres',
     icone:

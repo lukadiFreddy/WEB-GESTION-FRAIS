@@ -1,0 +1,183 @@
+<header class="entete-page">
+  <div>
+    <h1>Toutes les opérations</h1>
+    <p>Qui a fait quoi, et quand, dans toute l’application.</p>
+  </div>
+</header>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+<section class="carte liste">
+  <header>
+    <div>
+      <h2>Opérations</h2>
+      <p role="status">
+        @if (page(); as p) {
+          {{ p.total }} {{ p.total > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          Chargement…
+        }
+      </p>
+    </div>
+
+    <form class="filtres" [formGroup]="filtres" role="search">
+      <div class="recherche">
+        <app-icone nom="recherche" />
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="Rechercher une opération"
+          placeholder="Nom, matricule, bordereau"
+        />
+      </div>
+      <select formControlName="module" aria-label="Module">
+        <option value="">Tous les modules</option>
+        @for (module of listeModules; track module[0]) {
+          <option [value]="module[0]">{{ module[1] }}</option>
+        }
+      </select>
+      <select formControlName="action" aria-label="Type d’opération">
+        <option value="">Tous les types</option>
+        @for (action of listeActions; track action[0]) {
+          <option [value]="action[0]">{{ action[1] }}</option>
+        }
+      </select>
+      <select formControlName="user_id" aria-label="Utilisateur">
+        <option value="">Tous les utilisateurs</option>
+        @for (utilisateur of page()?.utilisateurs; track utilisateur.id) {
+          <option [value]="utilisateur.id">{{ utilisateur.name }}</option>
+        }
+      </select>
+      <div class="periode">
+        <label>Du <input type="date" formControlName="du" /></label>
+        <label>Au <input type="date" formControlName="au" /></label>
+      </div>
+      @if (filtree()) {
+        <button class="annuler" type="button" (click)="effacer()">
+          <app-icone nom="annuler" />
+          Effacer
+        </button>
+      }
+    </form>
+  </header>
+
+  @if (page(); as p) {
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Utilisateur</th>
+          <th>Module</th>
+          <th>Type</th>
+          <th>Opération</th>
+          <th class="colonne-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (operation of p.data; track operation.id) {
+          <tr>
+            <td data-titre="Date" class="date">
+              {{ operation.created_at | date: 'dd/MM/yyyy' }}
+              <small>{{ operation.created_at | date: 'HH:mm:ss' }}</small>
+            </td>
+            <td data-titre="Utilisateur">{{ operation.auteur }}</td>
+            <td data-titre="Module">{{ modules[operation.module] }}</td>
+            <td data-titre="Type">
+              <span
+                class="etat"
+                [class.inactif]="operation.action === 'connexion'"
+                [class.modification]="operation.action === 'modification'"
+                [class.refus]="
+                  operation.action === 'annulation' || operation.action === 'suppression'
+                "
+              >
+                {{ actions[operation.action] }}
+              </span>
+            </td>
+            <td class="description">{{ operation.description }}</td>
+            <td>
+              <div class="actions">
+                <button type="button" (click)="voir(operation)">
+                  <app-icone nom="voir" /> Voir
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="sans-donnees" colspan="6">Aucune opération trouvée.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (p.last_page > 1) {
+      <nav class="pages" aria-label="Pages">
+        <button
+          type="button"
+          [disabled]="p.current_page === 1"
+          (click)="allerA(p.current_page - 1)"
+        >
+          <app-icone nom="precedent" />
+          Précédent
+        </button>
+        <span>Page {{ p.current_page }} sur {{ p.last_page }}</span>
+        <button
+          type="button"
+          [disabled]="p.current_page === p.last_page"
+          (click)="allerA(p.current_page + 1)"
+        >
+          Suivant
+          <app-icone nom="suivant" />
+        </button>
+      </nav>
+    }
+  }
+</section>
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  @if (choisie(); as c) {
+    <h2 id="titre-fenetre">{{ actions[c.action] }}, {{ modules[c.module] }}</h2>
+    <p>{{ c.description }}</p>
+
+    @if (c.changements; as changements) {
+      <ul class="changements">
+        @for (changement of changements; track changement.champ) {
+          <li>
+            <strong>{{ changement.champ }}</strong>
+            <span>
+              <small>Avant</small>
+              {{ changement.avant || 'Vide' }}
+            </span>
+            <span>
+              <small>Après</small>
+              {{ changement.apres || 'Vide' }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    <dl>
+      <div>
+        <dt>Utilisateur</dt>
+        <dd>{{ c.auteur }}</dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ c.created_at | date: "dd/MM/yyyy 'à' HH:mm:ss" }}</dd>
+      </div>
+      @if (c.ip) {
+        <div>
+          <dt>Adresse de l’appareil</dt>
+          <dd>{{ c.ip }}</dd>
+        </div>
+      }
+    </dl>
+    <div class="actions">
+      <button type="button" (click)="fermer()">Fermer</button>
+    </div>
+  }
+</dialog>

@@ -86,6 +86,11 @@ export const routes: Routes = [
           import('./pages/cartes/delivrer-carte/delivrer-carte').then((m) => m.DelivrerCarte),
       },
       {
+        path: 'historique/operations',
+        loadComponent: () =>
+          import('./pages/historique/operations/operations').then((m) => m.Operations),
+      },
+      {
         path: 'profil',
         loadComponent: () => import('./pages/profil/profil').then((m) => m.Profil),
       },

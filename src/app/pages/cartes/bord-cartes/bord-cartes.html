@@ -5,6 +5,14 @@
   </div>
   <div class="actions">
     <button
+      *appPeut="'historique.voir'"
+      type="button"
+      routerLink="/historique/operations"
+      [queryParams]="{ module: 'cartes' }"
+    >
+      <app-icone nom="historique" /> Historique
+    </button>
+    <button
       *appPeut="'cartes.delivrer'"
       class="valider"
       type="button"

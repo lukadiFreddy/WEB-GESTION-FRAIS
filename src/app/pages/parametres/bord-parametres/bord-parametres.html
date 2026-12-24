@@ -4,6 +4,14 @@
     <p>Paramètres{{ tableau() ? ', année active ' + tableau()?.annee : '' }}</p>
   </div>
   <div class="actions">
+    <button
+      *appPeut="'historique.voir'"
+      type="button"
+      routerLink="/historique/operations"
+      [queryParams]="{ module: 'parametres' }"
+    >
+      <app-icone nom="historique" /> Historique
+    </button>
     <button *appPeut="'parametres.gerer'" type="button" routerLink="/parametres/frais">
       <app-icone nom="dollar" /> Montants des frais
     </button>
