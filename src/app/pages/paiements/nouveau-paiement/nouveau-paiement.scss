@@ -107,7 +107,8 @@ form {
 
 .champs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  grid-template-columns: 1fr 1fr; // toujours deux par deux
+  align-items: end; // les champs restent alignés même si un titre prend deux lignes
   gap: 1rem 1.25rem;
   margin: 1rem 0;
 
@@ -139,5 +140,11 @@ form {
   dd {
     margin: 0;
     font-weight: 700;
+  }
+}
+
+@media (max-width: 34rem) {
+  .champs {
+    grid-template-columns: 1fr;
   }
 }
