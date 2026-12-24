@@ -58,6 +58,8 @@ export interface PointCourbe {
           <strong>{{ v.valeur | number: '1.0-2' }} {{ unite() }}</strong>
           {{ v.nom }}
         </span>
+      } @else if (rien()) {
+        <span class="rien">Aucune donnée sur cette période.</span>
       }
     </div>
 
@@ -123,6 +125,14 @@ export interface PointCourbe {
       stroke-linejoin: round;
       stroke-linecap: round;
       vector-effect: non-scaling-stroke;
+    }
+
+    .rien {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
     }
 
     .repere {
@@ -204,6 +214,7 @@ export class Courbe {
 
   protected readonly actif = signal<number | null>(null);
   protected readonly teinte = computed(() => COULEURS[this.couleur()]);
+  protected readonly rien = computed(() => this.points().every((p) => !p.valeur));
   protected readonly graduations = computed(() =>
     reperes(Math.max(0, ...this.points().map((p) => p.valeur))),
   );

@@ -67,6 +67,24 @@ export interface TableauCartes extends Evolution {
   dernieres: (LigneCarte & { date: string })[];
 }
 
+export interface TableauParametres {
+  annee: string;
+  annees: number;
+  promotions_actives: number;
+  promotions_inactives: number;
+  sans_montants: string[]; // codes des promotions sans leurs 4 montants
+  montants: { code: string; nouveau: number; ancien: number }[];
+  comptes_actifs: number;
+  comptes_inactifs: number;
+  connectes: number;
+  roles: { nom: string; actifs: number; inactifs: number }[];
+  nombre_roles: number;
+  telephones: number;
+  telephones_attendus: number;
+  /** null si on ne gère pas les comptes */
+  activites: { id: number; nom: string; role: string; date: string }[] | null;
+}
+
 /** Les chiffres des tableaux de bord. */
 @Service()
 export class ApiTableaux {
@@ -83,5 +101,9 @@ export class ApiTableaux {
 
   cartes(periode: Periode): Observable<TableauCartes> {
     return this.http.get<TableauCartes>(`${this.url}/cartes`, { params: { ...periode } });
+  }
+
+  parametres(): Observable<TableauParametres> {
+    return this.http.get<TableauParametres>(`${this.url}/parametres`);
   }
 }

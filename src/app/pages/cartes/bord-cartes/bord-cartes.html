@@ -82,7 +82,7 @@
             </button>
           </li>
         } @empty {
-          <li>Aucune carte en attente.</li>
+          <li class="sans-donnees">Aucune carte en attente.</li>
         }
       </ul>
       @if (t.a_delivrer > t.attente.length) {
@@ -107,7 +107,7 @@
             </span>
           </li>
         } @empty {
-          <li>Aucune carte créée.</li>
+          <li class="sans-donnees">Aucune carte créée.</li>
         }
       </ul>
     </section>

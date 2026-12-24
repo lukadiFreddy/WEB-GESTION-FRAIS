@@ -21,6 +21,16 @@ export class ApiOtp {
     return this.http.post<{ secret: string; qr: string }>(`${this.url}/preparer`, { password });
   }
 
+  /** Referme Paramètres sans attendre les 15 minutes. */
+  fermer(): Observable<unknown> {
+    return this.http.post(`${this.url}/fermer`, {});
+  }
+
+  /** Oublie le téléphone actuel : un nouveau QR code sera demandé. */
+  changer(password: string): Observable<unknown> {
+    return this.http.delete(this.url, { body: { password } });
+  }
+
   verifier(code: string): Observable<EtatOtp> {
     return this.http.post<EtatOtp>(`${this.url}/verifier`, { code });
   }

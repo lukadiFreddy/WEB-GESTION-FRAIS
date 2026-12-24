@@ -6,6 +6,7 @@ const DESSINS = {
   ajouter: 'M12 5v14M5 12h14',
   annuler: 'M6 6l12 12M18 6L6 18',
   cle: 'M15.5 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M11.6 12.4L3 21M6.5 17.5l3 3',
+  cadenas: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   carte: 'M3 5h18v14H3zM7 10h4M7 14h4M15 10h2M15 14h2',
   chevron: 'M6 9l6 6 6-6',
   deconnexion: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
@@ -27,6 +28,7 @@ const DESSINS = {
   profil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.5-6 8-6s8 2 8 6',
   recherche: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4',
   suivant: 'M9 6l6 6-6 6',
+  telephone: 'M7 2.5h10v19H7zM11 18.5h2',
   supprimer: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   voir: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
 };

@@ -59,6 +59,9 @@ export interface Groupe {
             </div>
           </div>
         }
+        @if (rien()) {
+          <span class="rien">Aucune donnée.</span>
+        }
       </div>
     </div>
   `,
@@ -124,6 +127,14 @@ export interface Groupe {
       inset-inline: 0;
       height: 1px;
       background: var(--trait);
+    }
+
+    .rien {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
     }
 
     .groupe {
@@ -199,9 +210,13 @@ export interface Groupe {
       position: absolute;
       top: calc(100% + 0.5rem);
       left: 50%;
+      overflow: hidden;
+      max-width: 100%;
       color: var(--noir);
       font-weight: 600;
+      text-overflow: ellipsis;
       transform: translateX(-50%);
+      white-space: nowrap;
     }
 
     .bulle {
@@ -242,6 +257,9 @@ export class Barres {
   readonly unite = input('');
 
   protected readonly couleurs = COULEURS;
+  protected readonly rien = computed(() =>
+    this.groupes().every(({ valeurs }) => valeurs.every((v) => !v)),
+  );
   protected readonly graduations = computed(() =>
     reperes(
       Math.max(

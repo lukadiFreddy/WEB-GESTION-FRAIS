@@ -6,6 +6,7 @@ import { Permission, Role, Utilisateur } from './auth';
 
 export interface Compte extends Utilisateur {
   derniere_activite: string | null;
+  otp_actif: boolean;
 }
 
 export interface RoleDetaille extends Role {
@@ -47,6 +48,11 @@ export class ApiUtilisateurs {
 
   supprimer(id: number): Observable<unknown> {
     return this.http.delete(`${this.comptes}/${id}`);
+  }
+
+  /** Téléphone perdu : le compte configurera un nouveau code. */
+  reinitialiserOtp(id: number): Observable<unknown> {
+    return this.http.delete(`${this.comptes}/${id}/otp`);
   }
 
   listerRoles(): Observable<{ roles: RoleDetaille[]; permissions: GroupePermissions[] }> {

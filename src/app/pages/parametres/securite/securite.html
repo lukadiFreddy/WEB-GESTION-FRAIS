@@ -1,0 +1,128 @@
+<header class="entete-page">
+  <div>
+    <h1>Sécurité et code OTP</h1>
+    <p>Protéger l’accès à Paramètres avec le code de votre téléphone.</p>
+  </div>
+</header>
+
+<p class="info" role="status">{{ info() }}</p>
+@if (erreurPage()) {
+  <p class="erreur" role="alert">{{ erreurPage() }}</p>
+}
+
+<div class="reglages">
+  <section class="carte">
+    <h2>Mon téléphone</h2>
+    <p>
+      Votre code est configuré. Si vous changez de téléphone, l’ancien code ne marchera plus et vous
+      scannerez un nouveau QR code.
+    </p>
+    <button type="button" (click)="ouvrir(null)">
+      <app-icone nom="telephone" /> Changer de téléphone
+    </button>
+  </section>
+  <section class="carte">
+    <h2>Accès ouvert</h2>
+    <p>
+      Paramètres se referme après 15 minutes sans activité. Avant de quitter votre poste, vous
+      pouvez le refermer tout de suite.
+    </p>
+    <button type="button" [disabled]="enCours()" (click)="verrouiller()">
+      <app-icone nom="cadenas" /> Verrouiller maintenant
+    </button>
+  </section>
+</div>
+
+@if (auth.peut('utilisateurs.gerer')) {
+  <section class="carte liste">
+    <header>
+      <div>
+        <h2>Comptes protégés</h2>
+        <p>Les comptes qui peuvent entrer dans Paramètres.</p>
+      </div>
+    </header>
+
+    @if (proteges(); as liste) {
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Rôle</th>
+            <th>Code OTP</th>
+            <th class="colonne-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (compte of liste; track compte.id) {
+            <tr>
+              <td>
+                <strong>{{ compte.name }}{{ estMoi(compte) ? ' (vous)' : '' }}</strong>
+                <small>{{ compte.email }}</small>
+              </td>
+              <td data-titre="Rôle">{{ compte.role.nom }}</td>
+              <td data-titre="Code OTP">
+                <span class="etat" [class.inactif]="!compte.otp_actif">
+                  {{ compte.otp_actif ? 'Configuré' : 'À configurer' }}
+                </span>
+              </td>
+              <td>
+                <div class="actions">
+                  <button
+                    class="rouge"
+                    type="button"
+                    [disabled]="!compte.otp_actif"
+                    (click)="ouvrir(compte)"
+                  >
+                    <app-icone nom="actualiser" /> Réinitialiser
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="sans-donnees" colspan="4">Aucun compte trouvé.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (!erreurPage()) {
+      <p>Chargement…</p>
+    }
+  </section>
+}
+
+<dialog #fenetre aria-labelledby="titre-fenetre">
+  <form (submit)="valider($event)" novalidate>
+    @if (choisi(); as compte) {
+      <h2 id="titre-fenetre">Réinitialiser le code de {{ compte.name }} ?</h2>
+      <p>
+        À faire si cette personne a perdu son téléphone. Elle scannera un nouveau QR code à sa
+        prochaine entrée dans Paramètres.
+      </p>
+    } @else {
+      <h2 id="titre-fenetre">Changer de téléphone</h2>
+      <p>Gardez votre nouveau téléphone avec vous : le QR code s’affichera juste après.</p>
+      <label for="password">Votre mot de passe</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        [formControl]="password"
+      />
+    }
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <div class="actions">
+      <button class="annuler" type="button" (click)="fermer()">
+        <app-icone nom="annuler" /> Annuler
+      </button>
+      <button type="submit" [class]="choisi() ? 'danger' : 'valider'" [disabled]="enCours()">
+        <app-icone [nom]="choisi() ? 'actualiser' : 'enregistrer'" />
+        {{ choisi() ? 'Réinitialiser' : 'Continuer' }}
+      </button>
+    </div>
+  </form>
+</dialog>

@@ -44,7 +44,7 @@
         </ul>
       </section>
     } @empty {
-      <p>Vous n’êtes inscrit pour aucune année.</p>
+      <p class="sans-donnees">Vous n’êtes inscrit pour aucune année.</p>
     }
 
     @if (c.solde.excedent > 0) {
@@ -66,7 +66,7 @@
             <strong>{{ +paiement.montant | number: '1.0-2' }} $</strong>
           </li>
         } @empty {
-          <li>Aucun paiement enregistré.</li>
+          <li class="sans-donnees">Aucun paiement enregistré.</li>
         }
       </ul>
     </section>

@@ -518,6 +518,18 @@ dialog .case {
   }
 }
 
+// « Aucun étudiant trouvé » : au centre de la place vide, partout
+.sans-donnees,
+.tableau td.sans-donnees {
+  padding: 2.5rem 1rem;
+  color: var(--gris);
+  text-align: center;
+}
+
+.lignes li.sans-donnees {
+  justify-content: center;
+}
+
 // Tableaux de bord
 .cartes-chiffres {
   display: grid;

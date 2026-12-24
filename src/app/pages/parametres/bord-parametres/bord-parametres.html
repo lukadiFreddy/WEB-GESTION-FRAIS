@@ -1,0 +1,114 @@
+<header class="entete-page">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Paramètres{{ tableau() ? ', année active ' + tableau()?.annee : '' }}</p>
+  </div>
+  <div class="actions">
+    <button *appPeut="'parametres.gerer'" type="button" routerLink="/parametres/frais">
+      <app-icone nom="dollar" /> Montants des frais
+    </button>
+    <button *appPeut="'utilisateurs.gerer'" type="button" routerLink="/parametres/utilisateurs">
+      <app-icone nom="equipe" /> Utilisateurs
+    </button>
+  </div>
+</header>
+
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+
+@if (tableau(); as t) {
+  <div class="cartes-chiffres">
+    <app-carte-chiffre
+      titre="Promotions"
+      [valeur]="t.promotions_actives"
+      icone="diplome"
+      couleur="vert"
+      [detail]="t.promotions_inactives + ' désactivées'"
+    />
+    <app-carte-chiffre
+      titre="Montants à fixer"
+      [valeur]="t.sans_montants.length"
+      icone="dollar"
+      couleur="orange"
+      [detail]="t.sans_montants.join(', ') || 'Tout est fixé'"
+    />
+    <app-carte-chiffre
+      titre="Années"
+      [valeur]="t.annees"
+      icone="horloge"
+      couleur="bleu"
+      [detail]="t.annee + ' est active'"
+    />
+    <app-carte-chiffre
+      titre="Rôles"
+      [valeur]="t.nombre_roles"
+      icone="cle"
+      couleur="violet"
+      detail="Avec leurs permissions"
+    />
+    <app-carte-chiffre
+      titre="Comptes actifs"
+      [valeur]="t.comptes_actifs"
+      icone="equipe"
+      couleur="vert"
+      detail="Peuvent se connecter"
+    />
+    <app-carte-chiffre
+      titre="Comptes désactivés"
+      [valeur]="t.comptes_inactifs"
+      icone="desactiver"
+      couleur="orange"
+      detail="Ne peuvent plus se connecter"
+    />
+    <app-carte-chiffre
+      titre="Actifs aujourd’hui"
+      [valeur]="t.connectes"
+      icone="courbe"
+      couleur="bleu"
+      detail="Ont utilisé l’application"
+    />
+    <app-carte-chiffre
+      titre="Codes OTP"
+      [valeur]="t.telephones"
+      icone="telephone"
+      couleur="violet"
+      [detail]="'Sur ' + t.telephones_attendus + ' comptes à protéger'"
+    />
+  </div>
+
+  <div class="blocs">
+    <section class="carte">
+      <h2>Total à payer par promotion</h2>
+      <app-barres [groupes]="montants()" [series]="seriesMontants" unite="$" />
+    </section>
+    <section class="carte">
+      <h2>Comptes par rôle</h2>
+      <app-barres [groupes]="comptes()" [series]="seriesComptes" empile />
+    </section>
+  </div>
+
+  @if (t.activites; as activites) {
+    <section class="carte">
+      <h2>Dernières activités</h2>
+      <ul class="lignes">
+        @for (compte of activites; track compte.id) {
+          <li>
+            <span>
+              <strong>{{ compte.nom }}</strong>
+              <small>{{ compte.role }}</small>
+            </span>
+            <span class="droite">
+              {{ compte.date | date: 'dd/MM/yyyy' }}
+              <small>{{ compte.date | date: 'HH:mm' }}</small>
+            </span>
+          </li>
+        } @empty {
+          <li class="sans-donnees">Aucune activité.</li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (!erreur()) {
+  <p>Chargement…</p>
+}

@@ -122,6 +122,19 @@ export const routes: Routes = [
         canActivate: [otpGuard],
         loadComponent: () => import('./pages/parametres/roles/roles').then((m) => m.Roles),
       },
+      {
+        path: 'parametres/tableau-de-bord',
+        canActivate: [otpGuard],
+        loadComponent: () =>
+          import('./pages/parametres/bord-parametres/bord-parametres').then(
+            (m) => m.BordParametres,
+          ),
+      },
+      {
+        path: 'parametres/securite',
+        canActivate: [otpGuard],
+        loadComponent: () => import('./pages/parametres/securite/securite').then((m) => m.Securite),
+      },
       // Toujours en dernier
       ...pagesAVenir,
     ],
