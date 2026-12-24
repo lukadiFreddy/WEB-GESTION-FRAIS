@@ -1,6 +1,12 @@
 @import '@fontsource-variable/league-spartan/index.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
 
 :root {
+  // Police de tout le site. Changer seulement le nom entre guillemets :
+  // 'League Spartan Variable', 'Inter Variable', 'Manrope Variable', 'Plus Jakarta Sans Variable'
+  --police: 'League Spartan Variable';
   --blanc: #fff;
   --noir: #111827;
   --fond: #f3f4f6;
@@ -39,7 +45,7 @@ body {
   margin: 0;
   background: var(--fond);
   color: var(--noir);
-  font-family: 'League Spartan Variable', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--police), 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
 }
 
