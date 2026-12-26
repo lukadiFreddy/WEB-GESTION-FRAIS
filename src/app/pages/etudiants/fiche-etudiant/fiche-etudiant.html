@@ -6,6 +6,14 @@
         {{ e.matricule }} · {{ e.sexe === 'F' ? 'Féminin' : 'Masculin' }} ·
         {{ e.telephone || 'Téléphone non renseigné' }}
       </p>
+      <p>
+        {{
+          e.date_naissance
+            ? (e.sexe === 'F' ? 'Née le ' : 'Né le ') + (e.date_naissance | date: 'dd/MM/yyyy')
+            : 'Date de naissance non renseignée'
+        }}
+        · {{ adresse() || 'Adresse non renseignée' }}
+      </p>
     } @else {
       <h1>Fiche de l’étudiant</h1>
     }
@@ -130,19 +138,43 @@
   @if (action() === 'identite') {
     <form [formGroup]="identite" (ngSubmit)="enregistrerIdentite()" novalidate>
       <h2 id="titre-fenetre">Modifier l’étudiant</h2>
-      <label for="nom">Nom</label>
-      <input id="nom" formControlName="nom" maxlength="100" autocomplete="off" />
-      <label for="postnom">Postnom</label>
-      <input id="postnom" formControlName="postnom" maxlength="100" autocomplete="off" />
-      <label for="prenom">Prénom</label>
-      <input id="prenom" formControlName="prenom" maxlength="100" autocomplete="off" />
-      <label for="sexe">Sexe</label>
-      <select id="sexe" formControlName="sexe">
-        <option value="F">Féminin</option>
-        <option value="M">Masculin</option>
-      </select>
-      <label for="telephone">Téléphone</label>
-      <app-telephone champId="telephone" formControlName="telephone" />
+      <div class="deux-colonnes">
+        <div>
+          <label for="nom">Nom</label>
+          <input id="nom" formControlName="nom" maxlength="100" autocomplete="off" />
+        </div>
+        <div>
+          <label for="postnom">Postnom</label>
+          <input id="postnom" formControlName="postnom" maxlength="100" autocomplete="off" />
+        </div>
+        <div>
+          <label for="prenom">Prénom</label>
+          <input id="prenom" formControlName="prenom" maxlength="100" autocomplete="off" />
+        </div>
+        <div>
+          <label for="sexe">Sexe</label>
+          <select id="sexe" formControlName="sexe">
+            <option value="F">Féminin</option>
+            <option value="M">Masculin</option>
+          </select>
+        </div>
+        <div>
+          <label for="naissance">Date de naissance</label>
+          <input id="naissance" type="date" formControlName="date_naissance" />
+        </div>
+        <div>
+          <label for="telephone">Téléphone</label>
+          <app-telephone champId="telephone" formControlName="telephone" />
+        </div>
+        <div>
+          <label for="residence">Commune et quartier</label>
+          <app-lieu champId="residence" formControlName="residence" />
+        </div>
+        <div>
+          <label for="avenue">Avenue et numéro</label>
+          <input id="avenue" formControlName="avenue" maxlength="120" autocomplete="off" />
+        </div>
+      </div>
       <ng-container [ngTemplateOutlet]="bas" />
     </form>
   } @else {

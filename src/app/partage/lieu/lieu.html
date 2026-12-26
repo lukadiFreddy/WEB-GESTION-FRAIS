@@ -1,0 +1,35 @@
+<input
+  #champ
+  type="text"
+  role="combobox"
+  autocomplete="off"
+  maxlength="120"
+  placeholder="Tapez une commune ou un quartier"
+  aria-autocomplete="list"
+  [attr.aria-controls]="champId() + '-liste'"
+  [attr.aria-expanded]="ouvert() && propositions().length > 0"
+  [attr.aria-activedescendant]="visee() >= 0 ? champId() + '-' + visee() : null"
+  [id]="champId()"
+  [value]="texte()"
+  [disabled]="bloque()"
+  (input)="saisir(champ.value)"
+  (keydown)="clavier($event)"
+  (blur)="quitter()"
+/>
+@if (ouvert() && texte().trim()) {
+  <ul role="listbox" aria-label="Lieux proposés" [id]="champId() + '-liste'">
+    @for (lieu of propositions(); track lieu; let i = $index) {
+      <li
+        role="option"
+        [id]="champId() + '-' + i"
+        [attr.aria-selected]="i === visee()"
+        (mousedown)="$event.preventDefault()"
+        (click)="choisir(lieu)"
+      >
+        {{ lieu }}
+      </li>
+    } @empty {
+      <li class="libre">Lieu absent de la liste : il sera gardé comme vous l’écrivez.</li>
+    }
+  </ul>
+}

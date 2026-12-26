@@ -24,6 +24,10 @@ export interface Identite {
   prenom: string | null;
   sexe: 'M' | 'F';
   telephone: string | null;
+  date_naissance: string | null;
+  /** Quartier et commune : « Cliniques, Gombe » */
+  residence: string | null;
+  avenue: string | null;
 }
 
 export interface Etudiant extends Identite {
@@ -98,6 +102,11 @@ export class ApiEtudiants {
   /** Années, promotions et montants : ce qu'il faut pour remplir les listes de choix. */
   referentiels(): Observable<Referentiels> {
     return this.http.get<Referentiels>(`${environment.apiUrl}/referentiels`);
+  }
+
+  /** Communes et quartiers proposés pour l'adresse. */
+  lieux(): Observable<string[]> {
+    return this.http.get<string[]>(`${environment.apiUrl}/lieux`);
   }
 
   lister(criteres: Criteres): Observable<Page<Etudiant>> {

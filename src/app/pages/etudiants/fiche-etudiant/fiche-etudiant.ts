@@ -18,6 +18,7 @@ import { EMPTY, Observable, catchError } from 'rxjs';
 import { ApiEtudiants, Fiche, Statut, TITRES_FRAIS } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
 import { Icone } from '../../../partage/icone/icone';
+import { Lieu } from '../../../partage/lieu/lieu';
 import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephone';
 import { Peut } from '../../../partage/peut/peut';
 
@@ -26,6 +27,7 @@ import { Peut } from '../../../partage/peut/peut';
     DatePipe,
     DecimalPipe,
     Icone,
+    Lieu,
     NgTemplateOutlet,
     Peut,
     ReactiveFormsModule,
@@ -58,6 +60,9 @@ export class FicheEtudiant {
     prenom: '',
     sexe: ['F' as 'M' | 'F', Validators.required],
     telephone: ['', Validators.pattern(TELEPHONE_VALIDE)],
+    date_naissance: '',
+    residence: '',
+    avenue: '',
   });
   protected readonly inscription = this.fb.group({
     annee_academique_id: ['', Validators.required],
@@ -76,6 +81,11 @@ export class FicheEtudiant {
   protected readonly promotions = computed(
     () => this.referentiels()?.promotions.filter((p) => p.active !== false) ?? [],
   );
+
+  protected readonly adresse = computed(() => {
+    const e = this.fiche()?.etudiant;
+    return [e?.avenue, e?.residence].filter(Boolean).join(', ');
+  });
 
   /** Année active et suivantes, où l'étudiant n'est pas encore inscrit. */
   protected readonly anneesLibres = computed(() => {
@@ -103,6 +113,9 @@ export class FicheEtudiant {
         prenom: e.prenom ?? '',
         sexe: e.sexe,
         telephone: e.telephone ?? '',
+        date_naissance: e.date_naissance ?? '',
+        residence: e.residence ?? '',
+        avenue: e.avenue ?? '',
       });
       this.ouvrir('identite');
     }
@@ -128,6 +141,9 @@ export class FicheEtudiant {
         postnom: v.postnom.trim() || null,
         prenom: v.prenom.trim() || null,
         telephone: v.telephone || null,
+        date_naissance: v.date_naissance || null,
+        residence: v.residence.trim() || null,
+        avenue: v.avenue.trim() || null,
         sexe: v.sexe,
       }),
       'Les informations sont enregistrées.',

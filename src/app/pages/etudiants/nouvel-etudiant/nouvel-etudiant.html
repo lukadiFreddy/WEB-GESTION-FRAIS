@@ -37,6 +37,18 @@
         <label for="telephone">Téléphone</label>
         <app-telephone champId="telephone" formControlName="telephone" />
       </div>
+      <div>
+        <label for="naissance">Date de naissance <span class="requis">(*)</span></label>
+        <input id="naissance" type="date" formControlName="date_naissance" required />
+      </div>
+      <div>
+        <label for="residence">Commune et quartier <span class="requis">(*)</span></label>
+        <app-lieu champId="residence" formControlName="residence" />
+      </div>
+      <div>
+        <label for="avenue">Avenue et numéro</label>
+        <input id="avenue" formControlName="avenue" maxlength="120" autocomplete="off" />
+      </div>
     </div>
   </section>
 

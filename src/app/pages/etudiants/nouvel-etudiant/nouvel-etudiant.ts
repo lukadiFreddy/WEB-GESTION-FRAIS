@@ -6,6 +6,7 @@ import { EMPTY, catchError } from 'rxjs';
 import { ApiEtudiants, Statut, TypeFrais } from '../../../core/api-etudiants';
 import { messageErreur } from '../../../core/erreur';
 import { Icone } from '../../../partage/icone/icone';
+import { Lieu } from '../../../partage/lieu/lieu';
 import { TELEPHONE_VALIDE, Telephone } from '../../../partage/telephone/telephone';
 
 const TITRES: Record<TypeFrais, string> = {
@@ -16,7 +17,7 @@ const TITRES: Record<TypeFrais, string> = {
 };
 
 @Component({
-  imports: [Icone, ReactiveFormsModule, Telephone],
+  imports: [Icone, Lieu, ReactiveFormsModule, Telephone],
   selector: 'app-nouvel-etudiant',
   styleUrl: './nouvel-etudiant.scss',
   templateUrl: './nouvel-etudiant.html',
@@ -33,6 +34,9 @@ export class NouvelEtudiant {
     prenom: '',
     sexe: ['' as 'M' | 'F' | '', Validators.required],
     telephone: ['', Validators.pattern(TELEPHONE_VALIDE)],
+    date_naissance: ['', Validators.required],
+    residence: ['', [Validators.required, Validators.pattern(/\S/)]],
+    avenue: '',
     promotion_id: ['', Validators.required],
     statut: ['nouveau' as Statut, Validators.required],
   });
@@ -87,6 +91,9 @@ export class NouvelEtudiant {
         postnom: textes.postnom.trim() || null,
         prenom: textes.prenom.trim() || null,
         telephone: textes.telephone || null,
+        date_naissance: textes.date_naissance,
+        residence: textes.residence.trim(),
+        avenue: textes.avenue.trim() || null,
         sexe,
         statut,
         promotion_id: Number(promotion_id),
