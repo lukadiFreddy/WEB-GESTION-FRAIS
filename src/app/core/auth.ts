@@ -61,6 +61,9 @@ export class Auth {
       .join(''),
   );
 
+  /** Vrai juste après la connexion : l'espace affiche alors le message de bienvenue. */
+  readonly bienvenue = signal(false);
+
   /** Adresse de la photo du compte, vide s'il n'y en a pas. */
   readonly photo = signal('');
   private readonly fichierPhoto = computed(() => this.utilisateur()?.photo ?? null);
@@ -97,9 +100,12 @@ export class Auth {
   }
 
   connexion(email: string, password: string): Observable<Session> {
-    return this.http
-      .post<Session>(`${environment.apiUrl}/login`, { email, password })
-      .pipe(tap((session) => this.garder(session)));
+    return this.http.post<Session>(`${environment.apiUrl}/login`, { email, password }).pipe(
+      tap((session) => {
+        this.garder(session);
+        this.bienvenue.set(true);
+      }),
+    );
   }
 
   modifierProfil(profil: {
@@ -137,6 +143,7 @@ export class Auth {
   fermer(): void {
     sessionStorage.removeItem(CLE);
     this.session.set(null);
+    this.bienvenue.set(false);
     this.router.navigateByUrl('/connexion');
   }
 

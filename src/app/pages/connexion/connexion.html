@@ -26,7 +26,9 @@
     />
 
     <label for="password">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
       Mot de passe <span class="requis" aria-hidden="true">(*)</span>
     </label>
     <div class="secret">
@@ -59,8 +61,27 @@
       <p class="erreur" role="alert">{{ erreur() }}</p>
     }
 
-    <button class="valider" type="submit" [disabled]="enCours()">
-      {{ enCours() ? 'Connexion…' : 'Connexion' }}
+    <button
+      class="entrer"
+      type="submit"
+      [class.charge]="enCours() && !reussie()"
+      [class.reussie]="reussie()"
+      [attr.aria-disabled]="enCours()"
+    >
+      @if (reussie()) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="coche" d="M5 12.5l5 5L19.5 7" />
+        </svg>
+        Connecté
+      } @else if (enCours()) {
+        <span class="roue" aria-hidden="true"></span>
+        Connexion…
+      } @else {
+        Se connecter
+        <svg class="fleche" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h15M13 6l6 6-6 6" />
+        </svg>
+      }
     </button>
   </form>
 </main>

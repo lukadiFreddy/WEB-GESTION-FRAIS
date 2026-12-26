@@ -1,0 +1,15 @@
+<span class="avatar" aria-hidden="true">
+  @if (auth.photo()) {
+    <img [src]="auth.photo()" alt="" />
+  } @else {
+    {{ auth.initiales() }}
+  }
+</span>
+<div class="texte">
+  <strong>{{ salut }} {{ auth.utilisateur()?.name }}</strong>
+  <p>Bienvenue dans GESTION-FRAIS. Vous êtes connecté comme {{ auth.utilisateur()?.role?.nom }}.</p>
+</div>
+<button class="simple" type="button" aria-label="Fermer le message" (click)="fermer()">
+  <app-icone nom="annuler" />
+</button>
+<span class="temps" aria-hidden="true"></span>

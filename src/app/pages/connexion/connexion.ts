@@ -15,6 +15,7 @@ export class Connexion {
   private readonly router = inject(Router);
 
   protected readonly enCours = signal(false);
+  protected readonly reussie = signal(false);
   protected readonly erreur = signal('');
   protected readonly visible = signal(false);
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
@@ -35,7 +36,11 @@ export class Connexion {
     this.erreur.set('');
     const { email, password } = this.formulaire.getRawValue();
     this.auth.connexion(email, password).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: () => {
+        this.reussie.set(true);
+        // Le temps de voir la coche avant d'ouvrir l'espace
+        setTimeout(() => this.router.navigateByUrl('/'), 700);
+      },
       error: (e: HttpErrorResponse) => {
         this.enCours.set(false);
         this.erreur.set(this.message(e));

@@ -71,7 +71,7 @@
           <app-icone nom="profil" />
           Mon profil
         </a>
-        <button type="button" (click)="auth.deconnexion()">
+        <button type="button" (click)="demanderDeconnexion(sortie)">
           <app-icone nom="deconnexion" />
           Déconnexion
         </button>
@@ -123,3 +123,23 @@
     }
   </main>
 </div>
+
+@if (auth.bienvenue()) {
+  <app-bienvenue />
+}
+
+<dialog #sortie class="sortie" aria-labelledby="titre-sortie">
+  <span class="rond" aria-hidden="true"><app-icone nom="deconnexion" /></span>
+  <h2 id="titre-sortie">Se déconnecter ?</h2>
+  <p>Vous devrez saisir à nouveau votre e-mail et votre mot de passe pour revenir.</p>
+  <div class="actions">
+    <button type="button" (click)="sortie.close()">
+      <app-icone nom="annuler" />
+      Rester connecté
+    </button>
+    <button class="danger" type="button" (click)="sortie.close(); auth.deconnexion()">
+      <app-icone nom="deconnexion" />
+      Me déconnecter
+    </button>
+  </div>
+</dialog>

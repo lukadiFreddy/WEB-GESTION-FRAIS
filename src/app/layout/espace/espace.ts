@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { MENU } from '../../core/menu';
+import { Bienvenue } from '../bienvenue/bienvenue';
 import { Cloche } from '../cloche/cloche';
 import { Icone } from '../../partage/icone/icone';
 
@@ -11,7 +12,7 @@ const PETIT_ECRAN = '(max-width: 60rem)';
 
 /** Cadre de l'application : barre du haut, menu à gauche, page au centre. */
 @Component({
-  imports: [Cloche, Icone, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Bienvenue, Cloche, Icone, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-espace',
   styleUrl: './espace.scss',
   templateUrl: './espace.html',
@@ -70,6 +71,11 @@ export class Espace {
     } else {
       document.documentElement.requestFullscreen?.();
     }
+  }
+
+  protected demanderDeconnexion(fenetre: HTMLDialogElement): void {
+    this.compteOuvert.set(false);
+    fenetre.showModal();
   }
 
   /** Ferme le menu du compte et, sur téléphone, le menu qui recouvre la page. */

@@ -192,6 +192,32 @@ small {
   }
 }
 
+// Confirmation avant la déconnexion
+.sortie {
+  width: min(28rem, calc(100vw - 2rem));
+  text-align: center;
+
+  .rond {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--rouge-clair);
+    color: var(--rouge);
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--gris);
+  }
+
+  .actions {
+    justify-content: center;
+  }
+}
+
 // Menu de gauche
 nav {
   position: fixed;
